@@ -1,6 +1,6 @@
 # Time Log Android
 
-A small native shell around the Time Log web app ([live](https://naarrzz.github.io/time-log/) · [source](https://github.com/naarrzz/time-log)). The web app still does all the logging. This adds what a browser tab can't:
+A small native shell around the Time Log web app ([live](https://time.narzangelo.com/) · [source](https://github.com/naarrzz/time-log)). The web app still does all the logging. This adds what a browser tab can't:
 
 - **Updates itself:** tells you when a new TimeLog.apk is out and installs it in two taps.
 - **Live notification:** the running tile pinned at the top of the shade and on the lock screen, with a ticking timer, its color, and Stop. A small foreground service holds it, so it can't be swiped away and the phone is less likely to kill it. On Android 16 it also asks to be a Live Update (status bar chip).
@@ -31,7 +31,7 @@ The page posts its state to `window.TimeLogAndroid.postMessage(json)`, the same 
 { running: {id, name, color, start, logStart, sub} | null, tiles: [{id, name, color}], top: [ids], today: [{id, name, color, ms}], gaps: n, day }
 ```
 
-`{ui: {...}}` messages are ignored (Android keeps the web tab bar). Messages are only accepted while the page is on naarrzz.github.io. The last snapshot is kept in SharedPreferences for the widget, reminders and reboots.
+`{ui: {...}}` messages are ignored (Android keeps the web tab bar). Messages are only accepted while the page is on time.narzangelo.com. The last snapshot is kept in SharedPreferences for the widget, reminders and reboots.
 
 Notification and widget taps open `timelog://open`, `timelog://stop` or `timelog://tile/<id>`, and the app calls `window.timeLogAction('stop' | 'tile' | 'refresh', id)`, so the web app stays the only thing that writes logs. Actions wait until the page has loaded; `refresh` runs every time the app comes back to the front.
 

@@ -219,7 +219,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val HOST = "naarrzz.github.io"
-        const val START_URL = "https://naarrzz.github.io/time-log/"
+        const val HOST = "time.narzangelo.com"
+        const val START_URL = "https://time.narzangelo.com/"
     }
 }
