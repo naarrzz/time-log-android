@@ -14,6 +14,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -25,6 +26,13 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private var dropHistory = false
+    private val move by lazy {
+        AddressMove(this) {
+            dropHistory = true   // Back shouldn't land on the empty pages
+            web.loadUrl(START_URL)
+        }
+    }
     private var pageReady = false
     private var healTried = false
     private val queued = mutableListOf<String>()
@@ -69,7 +77,8 @@ class MainActivity : ComponentActivity() {
         web.webChromeClient = Chrome()
         onBackPressedDispatcher.addCallback(this, back)
 
-        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL)
+        if (move.needed()) move.start(web)
+        else if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL)
         if (savedInstanceState == null) handleLink(intent)
         askForNotificationsOnce()
     }
@@ -155,6 +164,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private inner class Client : WebViewClient() {
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+            if (request.isForMainFrame) move.answer(request.url.toString()) else null
+
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val uri = request.url
             if (uri.scheme == "timelog") {
@@ -175,6 +187,12 @@ class MainActivity : ComponentActivity() {
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
+            if (move.finished(view, url)) return
+            if (dropHistory) {
+                dropHistory = false
+                view.clearHistory()
+                back.isEnabled = false
+            }
             pageReady = true
             queued.forEach { view.evaluateJavascript(it, null) }
             queued.clear()
