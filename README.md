@@ -2,40 +2,48 @@
 
 A small native shell around the Time Log web app ([live](https://time.narzangelo.com/) · [source](https://github.com/naarrzz/time-log)). The web app still does all the logging. This adds what a browser tab can't:
 
-- **Updates itself:** tells you when a new TimeLog.apk is out and installs it in two taps.
-- **Live notification:** the running tile pinned at the top of the shade and on the lock screen, with a ticking timer, its color, and Stop. A small foreground service holds it, so it can't be swiped away and the phone is less likely to kill it. On Android 16 it also asks to be a Live Update (status bar chip).
-- **Home screen widget:** running tile and timer, today's total, and up to 4 tile shortcuts (most used first). "Nothing running" otherwise. Resizable.
-- **Reminders:** a tile still running after 4 hours, and gaps left today at 9 PM. Inexact alarms, so they can be a few minutes late.
+- **Start a tile without opening the app:** from the widget, Quick Settings, or a long press on the app icon. The tap keeps its time and is saved to your account right away. With no internet it waits and goes in by itself later, in order.
+- **Live notification:** the running tile with a ticking timer, its color, and Stop, also on the lock screen. On Android 16 it asks to be a Live Update (a chip in the status bar).
+- **Home screen widget:** running tile and timer, today's total, and up to 4 tiles you'd likely start next. Resizable.
+- **Quick Settings:** shows what's running. A tap opens your tiles over whatever is on screen.
+- **Reminders:** a tile still running after 4 hours (with Stop), and gaps left today at 9 PM. Inexact alarms, so they can be a few minutes late.
+- **Updates itself** (the version here on GitHub): tells you when a new TimeLog.apk is out and installs it in two taps.
 
 Not on the Play Store yet.
 
 ## Download
 <a href="https://github.com/naarrzz/time-log-android/releases/latest/download/TimeLog.apk"><img src="https://img.shields.io/badge/Download%20TimeLog.apk-0071E3?style=for-the-badge&logo=android&logoColor=white" alt="Download TimeLog.apk for Android"></a>
 
-Latest release, Android 8.0 and up. It's a debug build, so Android will warn that it's from an unknown source. See [Put it on your phone](#put-it-on-your-phone-sideload) below.
+Latest release, Android 8.0 and up. It isn't from the Play Store, so Android will warn that it's from an unknown source. See [Put it on your phone](#put-it-on-your-phone-sideload) below.
 
 ## Screenshots
-Coming soon. Planned shots (saved in `docs/screenshots/`):
+Made-up logs, on the Android 16 emulator.
 
-| File | What it shows |
-| --- | --- |
-| `app.png` | The app open on Ngayon |
-| `notification.png` | The running timer in the notification shade, with Stop |
-| `chip.png` | The Live Update chip in the status bar (Android 16) |
-| `widget.png` | The home screen widget with a tile running |
+<p>
+<img src="docs/screenshots/app.png" width="200" alt="The app with Gym running">
+<img src="docs/screenshots/widget.png" width="200" alt="The home screen widget with a timer and four tiles">
+<img src="docs/screenshots/notification.png" width="200" alt="The running timer in the notification shade, with Stop">
+<img src="docs/screenshots/picker.png" width="200" alt="The tiles opened from Quick Settings, over the home screen">
+</p>
 
 ## How it talks to the web app
-The page posts its state to `window.TimeLogAndroid.postMessage(json)`, the same JSON the iOS app gets:
+The page posts its state to `window.TimeLogAndroid.postMessage(json)`, the same JSON the iPhone app gets:
 
 ```
 { running: {id, name, color, start, logStart, sub} | null, tiles: [{id, name, color}], top: [ids], today: [{id, name, color, ms}], gaps: n, day }
 ```
 
-`{ui: {...}}` messages are ignored (Android keeps the web tab bar). Messages are only accepted while the page is on time.narzangelo.com. The last snapshot is kept in SharedPreferences for the widget, reminders and reboots.
+Only pages on time.narzangelo.com get `TimeLogAndroid`. The last state is kept on the phone for the widget, notification, shortcuts, reminders and reboots.
 
-Notification and widget taps open `timelog://open`, `timelog://stop` or `timelog://tile/<id>`, and the app calls `window.timeLogAction('stop' | 'tile' | 'refresh', id)`, so the web app stays the only thing that writes logs. Actions wait until the page has loaded; `refresh` runs every time the app comes back to the front.
+The page writes the logs, with one exception: a **tap** made without opening the app (`Taps.kt`).
+1. The tap goes in a queue with its time, and everything outside the app switches at once (`Show.kt`).
+2. It's sent to `POST https://watch.narzangelo.com/tl/queue` with a token that can only do that. The page gives the token (`{phoneToken}`), it's kept encrypted with Android's Keystore, and signing out removes it along with the account's waiting taps.
+3. With no internet, Android runs `SendTapsJob` once it's back. Sending twice is safe.
+4. When the app opens, the page gets what's left through `timeLogAction('queue', taps)` and answers `{queueDone: [times]}`. Without an account this is how every tap gets in.
 
-Until the web app supports `window.TimeLogAndroid`, the app still works as a plain wrapper; the notification and widget just stay empty.
+Other messages: `{ui: {bg, scheme}}` colors the bars, `{saveFile}` is the backup file. The app calls `timeLogBack()` for the Back button.
+
+The site has two addresses, and on some networks one of them never answers. `Opening.kt` and `Relay.kt` get past that; `Cover.kt` shows the logo, or "Can't open Time Log", meanwhile.
 
 ## Build
 Needs JDK 17 and the Android SDK (platform 36, build-tools 36.0.0). On a Mac with Homebrew:
@@ -45,10 +53,12 @@ brew install openjdk@17
 brew install --cask android-commandlinetools
 sdkmanager --sdk_root=/opt/homebrew/share/android-commandlinetools "platforms;android-36" "build-tools;36.0.0"
 echo "sdk.dir=/opt/homebrew/share/android-commandlinetools" > local.properties
-JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew assembleDebug lintDebug
+JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew testSiteDebugUnitTest lintSiteRelease assembleSiteRelease
 ```
 
-The APK lands in `app/build/outputs/apk/debug/app-debug.apk`.
+The APK for GitHub Releases lands in `app/build/outputs/apk/site/release/app-site-release.apk`. The Google Play bundle is `bundlePlayRelease`: see [docs/play-store.md](docs/play-store.md).
+
+**Testing:** debug builds never touch the real site. They're a separate app that opens `http://localhost:8321/fake.html`, a copy of the page with a fake backend and made-up data. Run `devtools/dev_server.mjs` from the iPhone app's repo, then `adb reverse tcp:8321 tcp:8321`.
 
 ## Put it on your phone (sideload)
 No computer, cable, USB debugging or Developer options needed. Everything happens on the phone:
@@ -75,7 +85,4 @@ No computer, cable, USB debugging or Developer options needed. Everything happen
 
 You can also download the newer APK yourself and install it over the old one. Either way, every build has to be signed with the same debug key (built on the same Mac), or Android refuses the update.
 
-For developers only: with USB debugging on, `adb install -r app-debug.apk` also works.
-
-## Not done yet
-- Backup download from the page (blob downloads) isn't wired up in the WebView.
+For developers only: with USB debugging on, `adb install -r app-site-release.apk` also works.
