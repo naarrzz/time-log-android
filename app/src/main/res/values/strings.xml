@@ -4,4 +4,6 @@
     <string name="widget_description">Running tile, today\'s total and tile shortcuts</string>
     <string name="widget_idle">Nothing running</string>
     <string name="widget_today">Today: %1$s</string>
+    <string name="since">Since %1$s</string>
+    <string name="stop">Stop</string>
 </resources>

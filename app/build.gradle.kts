@@ -1,5 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+// The Play Store upload key lives outside the repo: ~/.android/timelog-upload.properties (storeFile, storePassword, keyAlias, keyPassword).
+val upload = Properties().apply {
+    val f = File(System.getProperty("user.home"), ".android/timelog-upload.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -15,10 +23,54 @@ android {
         versionName = "0.3.1"
     }
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
+    signingConfigs {
+        if (upload.isNotEmpty()) create("upload") {
+            storeFile = File(upload.getProperty("storeFile"))
+            storePassword = upload.getProperty("storePassword")
+            keyAlias = upload.getProperty("keyAlias")
+            keyPassword = upload.getProperty("keyPassword")
         }
+    }
+
+    // site: TimeLog.apk on GitHub Releases. Updates itself; signed with this Mac's debug key like every version so far,
+    //       or Android refuses the update.
+    // play: the Play Store bundle. No updater and no install permission (Play doesn't allow them); signed with the upload key.
+    flavorDimensions += "store"
+    productFlavors {
+        create("site") {
+            dimension = "store"
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        create("play") {
+            dimension = "store"
+            // Its own ID: it's in the Play link and can never change after the first upload. A different app to Android than the
+            // GitHub APK (which Play couldn't update anyway, since the signatures differ), so both fit on one phone while someone
+            // without an account moves their logs over.
+            applicationId = "com.narzangelo.timelog"
+            signingConfig = signingConfigs.findByName("upload")
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Its own app, on a local test copy of the site with made-up data (README, Testing). Never the real one.
+            applicationIdSuffix = ".debug"
+            buildConfigField("String", "SITE", "\"http://localhost:8321\"")
+            buildConfigField("String", "PAGE", "\"/fake.html\"")
+            buildConfigField("String", "TAPS", "\"http://localhost:8321\"")
+        }
+        release {
+            buildConfigField("String", "SITE", "\"https://time.narzangelo.com\"")
+            buildConfigField("String", "PAGE", "\"/\"")
+            buildConfigField("String", "TAPS", "\"https://watch.narzangelo.com\"")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {
@@ -35,4 +87,6 @@ android {
 dependencies {
     implementation("androidx.activity:activity:1.11.0")
     implementation("androidx.core:core:1.17.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517") // Android's own JSON classes are empty in unit tests
 }

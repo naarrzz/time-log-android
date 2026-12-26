@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug builds open a local test copy of the site over plain http (adb reverse tcp:8321 tcp:8321). -->
+    <application android:networkSecurityConfig="@xml/test_network" />
+</manifest>
