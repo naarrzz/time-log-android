@@ -2,9 +2,10 @@
 
 A small native shell around the Time Log web app ([live](https://time.narzangelo.com/) · [source](https://github.com/naarrzz/time-log)). The web app still does all the logging. This adds what a browser tab can't:
 
+- **Looks and feels like the iPhone app:** the glass tab bar, long press menus, time wheels, calendar and pop ups, and the page behind the status bar.
 - **Start a tile without opening the app:** from the widget, Quick Settings, or a long press on the app icon. The tap keeps its time and is saved to your account right away. With no internet it waits and goes in by itself later, in order.
 - **Live notification:** the running tile with a ticking timer, its color, and Stop, also on the lock screen. On Android 16 it asks to be a Live Update (a chip in the status bar).
-- **Home screen widget:** running tile and timer, today's total, and up to 4 tiles you'd likely start next. Resizable.
+- **Home screen widget:** running tile and timer, today's biggest totals, and 4 tiles you'd likely start next. Made small, it's only the timer on the tile's color.
 - **Quick Settings:** shows what's running. A tap opens your tiles over whatever is on screen.
 - **Reminders:** a tile still running after 4 hours (with Stop), and gaps left today at 9 PM. Inexact alarms, so they can be a few minutes late.
 - **Updates itself** (the version here on GitHub): tells you when a new TimeLog.apk is out and installs it in two taps.
@@ -41,9 +42,20 @@ The page writes the logs, with one exception: a **tap** made without opening the
 3. With no internet, Android runs `SendTapsJob` once it's back. Sending twice is safe.
 4. When the app opens, the page gets what's left through `timeLogAction('queue', taps)` and answers `{queueDone: [times]}`. Without an account this is how every tap gets in.
 
-Other messages: `{ui: {bg, scheme}}` colors the bars, `{saveFile}` is the backup file. The app calls `timeLogBack()` for the Back button.
+Other messages: `{ui: {bg, scheme}}` colors the bars, `{haptic}` is a small vibration, `{saveFile}` is the backup file. The app calls `timeLogBack()` for the Back button.
 
-The site has two addresses, and on some networks one of them never answers. `Opening.kt` and `Relay.kt` get past that; `Cover.kt` shows the logo, or "Can't open Time Log", meanwhile.
+The site has two addresses, and on some networks one of them never answers. `Opening.kt` and `Relay.kt` get past that; `Cover.kt` shows the logo, or "Walang internet", meanwhile.
+
+## How it gets the iPhone app's look
+The page is the same one the iPhone app shows. `PageLook.kt` adds the three files in `app/src/main/assets/look` to it as it opens, so the page itself has nothing Android-only for this:
+
+- `look.css`: the font, the tab bar, the blur behind the clock.
+- `look.js`: the tab icons and the long press menu. The page says what's in the menu (`timeLogMenu`), as it does for the iPhone.
+- `pick.js`: time wheels and a calendar for the page's time and date fields.
+
+The page fills the whole screen. The app tells it how much the status and navigation bars cover (`--safe-top`, `--safe-bottom`, `--bar-bottom`), since not every WebView does. The page's questions ("Sure ka?") are `Ask.kt`.
+
+The iPhone's own font and icons may only be used on Apple's devices. The font here is [Inter](https://rsms.me/inter/) (SIL Open Font License, in `app/src/main/assets/licenses`), and the icons are drawn for this app.
 
 ## Build
 Needs JDK 17 and the Android SDK (platform 36, build-tools 36.0.0). On a Mac with Homebrew:

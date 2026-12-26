@@ -27,6 +27,8 @@ internal class Cover(private val view: View, private val connectivity: Connectiv
     }
 
     init {
+        view.findViewById<TextView>(R.id.cover_title).weight(700)
+        view.findViewById<TextView>(R.id.cover_retry).weight(500)
         view.findViewById<View>(R.id.cover_retry).setOnClickListener { again() }
         connectivity.registerDefaultNetworkCallback(network)
         logo.clipToOutline = true

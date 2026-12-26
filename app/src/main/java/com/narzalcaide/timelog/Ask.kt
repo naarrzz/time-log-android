@@ -50,6 +50,7 @@ internal object Ask {
     }
 
     private fun look(button: TextView, ink: Int) {
+        button.weight(500)
         button.setTextColor(ink)
         button.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(0xFF787880.toInt(), 0x33))
     }

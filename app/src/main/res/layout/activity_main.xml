@@ -53,7 +53,6 @@
                 android:text="@string/offline_title"
                 android:textColor="@color/widget_text"
                 android:fontFamily="@font/inter"
-                android:fontVariationSettings="\'wght\' 700"
                 android:textSize="21sp" />
 
             <TextView
@@ -78,7 +77,6 @@
                 android:paddingHorizontal="28dp"
                 android:text="@string/retry"
                 android:fontFamily="@font/inter"
-                android:fontVariationSettings="'wght' 500"
                 android:textColor="#FFFFFF"
                 android:textSize="16.5sp" />
         </LinearLayout>

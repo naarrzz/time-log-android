@@ -23,7 +23,7 @@ class TimerWidget : AppWidgetProvider() {
     companion object {
         private const val LOW = 100     // dp: less than this is only one row high
         private const val NARROW = 210  // dp: less than this is only two columns wide
-        private const val TALL = 230    // dp: a narrow one with room for tiles under the timer
+        private const val TALL = 290    // dp: a narrow one with room for tiles under the timer
 
         /** Which layout fits. 0: the launcher didn't say. */
         internal fun layout(width: Int, height: Int): Int = when {

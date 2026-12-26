@@ -71,12 +71,13 @@ class PickActivity : Activity() {
         }
 
         val running = snap.running
-        findViewById<TextView>(R.id.pick_title).text = running?.title ?: getString(R.string.pick_title)
+        findViewById<TextView>(R.id.pick_title).run { weight(700); text = running?.title ?: getString(R.string.pick_title) }
         findViewById<Chronometer>(R.id.pick_chrono).apply {
             visibility = if (running == null) View.GONE else View.VISIBLE
             if (running != null) { base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - running.start); start() }
         }
-        findViewById<View>(R.id.pick_stop).apply {
+        findViewById<TextView>(R.id.pick_stop).apply {
+            weight(600)
             visibility = if (running == null) View.GONE else View.VISIBLE
             setOnClickListener { Taps.stop(this@PickActivity); finish() }
         }
@@ -110,7 +111,7 @@ class PickActivity : Activity() {
     private fun TextView.setTextAppearanceCompat() {
         textSize = 14.5f
         typeface = resources.getFont(R.font.inter)
-        fontVariationSettings = "'wght' 600"
+        weight(600)
         maxLines = 2
         ellipsize = android.text.TextUtils.TruncateAt.END
     }

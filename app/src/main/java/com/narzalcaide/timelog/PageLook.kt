@@ -6,10 +6,14 @@ import android.util.Base64
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.webkit.WebView
+import android.widget.TextView
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import org.json.JSONObject
+
+/** How bold a text in Inter is (one file holds them all). Android 8 only knows this from code. */
+internal fun TextView.weight(w: Int) { fontVariationSettings = "'wght' $w" }
 
 /**
  * Makes the page look like it does in the iPhone app: that font, tab bar and long press menu, and the page under the status and
@@ -23,7 +27,7 @@ internal class PageLook(private val root: View, private val web: WebView) {
     private var keyboard = 0
 
     /** Before the page loads. */
-    @SuppressLint("RequiresFeature")   // MainActivity.bridge checked
+    @SuppressLint("RequiresFeature", "ResourceType")   // MainActivity.bridge checked the first; a font is a file too
     fun add(origins: Set<String>) {
         val res = web.resources
         val font = res.openRawResource(R.font.inter).use { Base64.encodeToString(it.readBytes(), Base64.NO_WRAP) }

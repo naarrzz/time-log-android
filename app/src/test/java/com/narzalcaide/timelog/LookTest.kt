@@ -28,8 +28,8 @@ class LookTest {
     @Test fun widgetPicksTheLookThatFits() {
         assertEquals(R.layout.widget_medium, TimerWidget.layout(0, 0))
         assertEquals(R.layout.widget_medium, TimerWidget.layout(340, 180))
-        assertEquals(R.layout.widget_small, TimerWidget.layout(170, 180))
-        assertEquals(R.layout.widget_timer_tall, TimerWidget.layout(170, 290))
+        assertEquals(R.layout.widget_small, TimerWidget.layout(180, 225))
+        assertEquals(R.layout.widget_timer_tall, TimerWidget.layout(170, 340))
         assertEquals(R.layout.widget_timer, TimerWidget.layout(340, 80))
     }
 

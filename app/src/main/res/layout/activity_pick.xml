@@ -43,7 +43,6 @@
                     android:maxLines="1"
                     android:textColor="@color/widget_text"
                     android:fontFamily="@font/inter"
-                    android:fontVariationSettings="'wght' 700"
                     android:textSize="19.5sp" />
 
                 <Chronometer
@@ -67,7 +66,6 @@
                 android:paddingHorizontal="22dp"
                 android:text="@string/stop"
                 android:fontFamily="@font/inter"
-                android:fontVariationSettings="'wght' 600"
                 android:textColor="#0071E3"
                 android:textSize="14.5sp" />
         </LinearLayout>
