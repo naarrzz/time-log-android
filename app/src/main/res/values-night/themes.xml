@@ -1,6 +1,9 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.TimeLog" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">#0A84FF</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/page</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@android:color/transparent</item>
     </style>
     <!-- The picker from Quick Settings: a sheet over whatever is on screen. -->
     <style name="Theme.TimeLog.Pick" parent="android:Theme.Material.NoActionBar">

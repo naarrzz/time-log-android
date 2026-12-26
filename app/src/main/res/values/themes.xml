@@ -1,6 +1,10 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.TimeLog" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">#0071E3</item>
+        <!-- Android's own first screen is only the page's color; the logo comes up on it (Cover.kt). -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/page</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@android:color/transparent</item>
     </style>
     <!-- The picker from Quick Settings: a sheet over whatever is on screen. -->
     <style name="Theme.TimeLog.Pick" parent="android:Theme.Material.Light.NoActionBar">

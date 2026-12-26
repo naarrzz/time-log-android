@@ -44,12 +44,14 @@ class AddressMove(private val context: Context, private val done: () -> Unit) {
         done()
     }
 
-    private companion object {
-        const val OLD = "https://naarrzz.github.io/__move"
-        const val NEW = "https://time.narzangelo.com/__move"
-        const val READ = "(function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);" +
+    companion object {
+        fun isEmptyPage(url: String?) = url == OLD || url == NEW
+
+        private const val OLD = "https://naarrzz.github.io/__move"
+        private const val NEW = "https://time.narzangelo.com/__move"
+        private const val READ = "(function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);" +
             "if(/^(oraslog$|timelog-)/.test(k))o[k]=localStorage.getItem(k)}return o})()"
-        const val WRITE = "function(o){try{for(var k in o)if(localStorage.getItem(k)===null)localStorage.setItem(k,o[k]);" +
+        private const val WRITE = "function(o){try{for(var k in o)if(localStorage.getItem(k)===null)localStorage.setItem(k,o[k]);" +
             "return true}catch(e){return false}}"
     }
 }

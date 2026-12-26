@@ -2,32 +2,43 @@ package com.narzalcaide.timelog
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.JsResult
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import java.io.IOException
+import kotlin.concurrent.thread
 import org.json.JSONException
 import org.json.JSONObject
-import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
@@ -35,10 +46,16 @@ class MainActivity : ComponentActivity() {
     private val move by lazy {
         AddressMove(this) {
             dropHistory = true   // Back shouldn't land on the empty pages
-            web.loadUrl(START_URL)
+            opening.start(START_URL)
         }
     }
+    private lateinit var cover: Cover
+    private lateinit var opening: Opening
+    private lateinit var root: View
     private var pageReady = false
+    private var toSave: String? = null
+    /** The look picked in Settings. Null: it follows the phone. */
+    private var pageColor: Int? = null
     private var healTried = false
     private val queued = mutableListOf<String>()
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -52,9 +69,24 @@ class MainActivity : ComponentActivity() {
         fileCallback = null
     }
 
-    private val back = object : OnBackPressedCallback(false) {
+    private val saveFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val text = toSave
+        toSave = null
+        if (uri == null || text == null) return@registerForActivityResult
+        val ok = try {
+            contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
+        } catch (_: IOException) {
+            false
+        }
+        Toast.makeText(this, if (ok) R.string.backup_saved else R.string.backup_failed, Toast.LENGTH_SHORT).show()
+    }
+
+    /** Closes what's open on the page, then goes to its first tab, then leaves the app (it stays open behind the home screen). */
+    private val back = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (web.canGoBack()) web.goBack()
+            if (web.canGoBack()) return web.goBack()   // from a page like Privacy
+            if (!pageReady) { moveTaskToBack(true); return }
+            web.evaluateJavascript("!!(window.timeLogBack && timeLogBack())") { if (it != "true") moveTaskToBack(true) }
         }
     }
 
@@ -65,7 +97,11 @@ class MainActivity : ComponentActivity() {
         setContentView(R.layout.activity_main)
 
         // Keep the page out from under the status bar, nav bar, cutout and keyboard.
-        val root = findViewById<View>(R.id.root)
+        root = findViewById(R.id.root)
+        web = findViewById(R.id.web)
+        cover = Cover(findViewById(R.id.cover), getSystemService(ConnectivityManager::class.java)) { load() }
+        opening = Opening(web, cover, known = Store.load(this) != null)
+        paint(getColor(R.color.page))
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
@@ -74,16 +110,37 @@ class MainActivity : ComponentActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        web = findViewById(R.id.web)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = false
+        web.settings.allowContentAccess = false
+        // The Backup button makes its file inside the page (a blob: address), so the page is asked for the text.
+        web.setDownloadListener { url, _, _, _, _ -> if (url.startsWith("blob:${BuildConfig.SITE}/")) web.evaluateJavascript(SAVE.format(url), null) }
         bridge()
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
         onBackPressedDispatcher.addCallback(this, back)
 
-        if (!BuildConfig.DEBUG && move.needed()) move.start(web)
-        else if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL)
+        load()
+    }
+
+    private fun load() {
+        pageReady = false
+        if (!BuildConfig.DEBUG && move.needed()) move.start(web) else opening.start(START_URL)
+    }
+
+    /** The page's own background goes behind the status and navigation bars too, with icons that show on it. */
+    private fun paint(color: Int) {
+        root.setBackgroundColor(color)
+        web.setBackgroundColor(color)
+        cover.color(color)
+        val light = ColorUtils.calculateLuminance(color) > .5
+        WindowCompat.getInsetsController(window, root).run { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        paint(pageColor ?: getColor(R.color.page))   // the phone went dark or light with the app open
     }
 
     override fun onResume() {
@@ -101,12 +158,9 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        web.saveState(outState)
-    }
-
     override fun onDestroy() {
+        opening.stop()
+        cover.end()
         web.destroy()
         super.onDestroy()
     }
@@ -156,7 +210,19 @@ class MainActivity : ComponentActivity() {
                 // The page may have left a tap out (a deleted tile, say), and then has nothing new to report by itself.
                 evaluate("if (window.timeLogAction) window.timeLogAction('refresh');")
             }
-            else -> Snapshot.parse(text)?.let { page ->   // {ui:{...}} isn't one: Android keeps the web nav
+            msg.has("here") -> if (!AddressMove.isEmptyPage(web.url)) opening.here()   // sent as soon as the page's first script runs
+            msg.has("ui") -> {   // Android keeps the page's own tab bar, so only its color matters here
+                val ui = msg.optJSONObject("ui") ?: return
+                pageColor = ui.optString("bg").takeIf { COLOR.matches(it) }?.let(Color::parseColor)
+                    ?: when (ui.optString("scheme")) { "light" -> 0xFFF2F2F7.toInt(); "dark" -> Color.BLACK; else -> null }
+                paint(pageColor ?: getColor(R.color.page))
+            }
+            msg.has("saveFile") -> {
+                toSave = msg.optString("saveFile")
+                try { saveFile.launch("time-log-backup-${dayKey(System.currentTimeMillis())}.json") } catch (_: ActivityNotFoundException) { toSave = null }
+            }
+            else -> Snapshot.parse(text)?.let { page ->
+                cover.leave()
                 // The page can still be on what it had saved, so taps it hasn't taken in yet count on top of it.
                 val snap = TapQueue.load(this).fold(page) { s, tap -> s.with(tap) }
                 Store.save(this, snap)
@@ -186,7 +252,7 @@ class MainActivity : ComponentActivity() {
             WebViewCompat.addWebMessageListener(web, "TimeLogAndroid", origins) { _, message, _, mainFrame, _ ->
                 if (mainFrame && !isDestroyed) message.data?.let(::receive)
             }
-            WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true;", origins)
+            WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true; TimeLogAndroid.postMessage('{\"here\":true}');", origins)
         } else web.addJavascriptInterface(OldBridge(), "TimeLogAndroid")   // a very old WebView: no saving taps by itself
     }
 
@@ -197,7 +263,7 @@ class MainActivity : ComponentActivity() {
 
     private inner class Client : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-            if (request.isForMainFrame) move.answer(request.url.toString()) else null
+            (if (request.isForMainFrame) move.answer(request.url.toString()) else null) ?: Relay.answer(request)
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val uri = request.url
@@ -219,17 +285,25 @@ class MainActivity : ComponentActivity() {
             if (dropHistory) {
                 dropHistory = false
                 view.clearHistory()
-                back.isEnabled = false
             }
+            if (cover.failed) return   // Android's own error page
+            opening.here()   // for a very old WebView, which has no first script from the app
             pageReady = true
+            cover.leaveSoon()
             queued.forEach { view.evaluateJavascript(it, null) }
             queued.clear()
             if (front == this@MainActivity) catchUp()
             healIfSyncMissing(view)
         }
 
-        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
-            back.isEnabled = view.canGoBack()
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (request.isForMainFrame) { opening.stop(); cover.fail() }
+        }
+
+        /** Android can close the page to free memory, or it crashed. Without this the whole app closes. */
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (!isDestroyed) recreate()
+            return true
         }
     }
 
@@ -237,7 +311,7 @@ class MainActivity : ComponentActivity() {
     // page can't log in or sync. When the SDK is missing after a load, clear the web cache (not the logs in local
     // storage) and load again from the network, once per launch.
     private fun healIfSyncMissing(view: WebView) {
-        if (healTried) return
+        if (healTried || !cover.online) return   // offline, a missing SDK is just no internet: clearing would make it worse
         view.evaluateJavascript("!!(window.firebase && firebase.auth && firebase.firestore)") { result ->
             if (healTried || result != "false") return@evaluateJavascript
             healTried = true
@@ -246,8 +320,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // File picker for Restore (input type=file).
+    // Dialogs without "The page at time.narzangelo.com says", and the file picker for Restore (input type=file).
     private inner class Chrome : WebChromeClient() {
+        override fun onJsAlert(view: WebView, url: String?, message: String, result: JsResult) = ask(message, result, cancel = false)
+        override fun onJsConfirm(view: WebView, url: String?, message: String, result: JsResult) = ask(message, result, cancel = true)
+
+        private fun ask(message: String, result: JsResult, cancel: Boolean): Boolean {
+            if (isFinishing) return false
+            val dark = ColorUtils.calculateLuminance(pageColor ?: getColor(R.color.page)) <= .5
+            // The phone's own dialog look, light or dark like the page.
+            AlertDialog.Builder(this@MainActivity, if (dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                .apply { if (cancel) setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() } }
+                .setOnCancelListener { result.cancel() }
+                .show()
+            return true
+        }
+
         override fun onShowFileChooser(
             webView: WebView,
             filePathCallback: ValueCallback<Array<Uri>>,
@@ -268,6 +358,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         private val HOST = Uri.parse(BuildConfig.SITE).host
         private const val START_URL = BuildConfig.SITE + BuildConfig.PAGE
+        private val COLOR = Regex("#[0-9a-fA-F]{6}")
+        private const val SAVE = "fetch('%s').then(r => r.text()).then(t => TimeLogAndroid.postMessage(JSON.stringify({ saveFile: t })))"
 
         /** The app while it's in front, for a tap made meanwhile (Stop in the notification shade, say). Main thread. */
         @SuppressLint("StaticFieldLeak")   // cleared in onPause

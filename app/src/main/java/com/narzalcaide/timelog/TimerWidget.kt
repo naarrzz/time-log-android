@@ -20,6 +20,9 @@ class TimerWidget : AppWidgetProvider() {
     }
 
     companion object {
+        private const val LOW = 100    // dp: only what's running
+        private const val TALL = 170   // dp: room for two rows of tiles
+
         private val slots = listOf(
             Triple(R.id.slot0, R.id.slot0_bg, R.id.slot0_text),
             Triple(R.id.slot1, R.id.slot1_bg, R.id.slot1_text),
@@ -34,7 +37,9 @@ class TimerWidget : AppWidgetProvider() {
         }
 
         private fun build(context: Context, options: Bundle?): RemoteViews {
-            val views = RemoteViews(context.packageName, R.layout.widget_timer)
+            // The launcher gives the size in portrait as the smallest width and the largest height.
+            val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+            val views = RemoteViews(context.packageName, if (height >= TALL) R.layout.widget_timer_tall else R.layout.widget_timer)
             val snap = Store.load(context)
             val now = System.currentTimeMillis()
             views.setOnClickPendingIntent(R.id.widget_root, Notifs.open(context))
@@ -56,8 +61,7 @@ class TimerWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.total, context.getString(R.string.widget_today, formatDuration(total)))
 
             // Short widgets skip the shortcuts row.
-            val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
-            val tiles = if (minHeight in 1..99) emptyList() else snap?.shortcuts().orEmpty()
+            val tiles = if (height in 1..<LOW) emptyList() else snap?.shortcuts().orEmpty()
             views.setViewVisibility(R.id.shortcuts, if (tiles.isEmpty()) View.GONE else View.VISIBLE)
             slots.forEachIndexed { i, (slot, bg, text) ->
                 val tile = tiles.getOrNull(i)
