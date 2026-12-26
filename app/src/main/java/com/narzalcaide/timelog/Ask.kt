@@ -17,7 +17,7 @@ import androidx.core.view.WindowCompat
 internal object Ask {
     fun show(on: Activity, message: String, page: Int, english: Boolean, cancel: Boolean, answer: (Boolean) -> Unit) {
         val dark = ColorUtils.calculateLuminance(page) <= .5
-        val ink = if (dark) Color.WHITE else Color.BLACK
+        val ink = if (dark) 0xFFF7F5EB.toInt() else 0xFF16201D.toInt()
         val dialog = Dialog(on, R.style.Theme_TimeLog_Ask)
         dialog.setContentView(R.layout.dialog_ask)
         dialog.findViewById<TextView>(R.id.ask_text).run { text = message; setTextColor(ink) }
@@ -40,7 +40,7 @@ internal object Ask {
             val blurs = Build.VERSION.SDK_INT >= 31 && on.getSystemService(WindowManager::class.java).isCrossWindowBlurEnabled
             setBackgroundDrawable(GradientDrawable().apply {
                 cornerRadius = 34 * d
-                setColor(ColorUtils.setAlphaComponent(if (dark) 0xFF2C2C2E.toInt() else Color.WHITE, if (blurs) 0x99 else 0xF7))
+                setColor(ColorUtils.setAlphaComponent(if (dark) 0xFF2A3431.toInt() else Color.WHITE, if (blurs) 0x99 else 0xF7))
                 setStroke((d / 2).toInt().coerceAtLeast(1), ColorUtils.setAlphaComponent(Color.WHITE, if (dark) 0x33 else 0xCC))
             })
             if (blurs) setBackgroundBlurRadius((24 * d).toInt())
@@ -52,6 +52,6 @@ internal object Ask {
     private fun look(button: TextView, ink: Int) {
         button.weight(500)
         button.setTextColor(ink)
-        button.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(0xFF787880.toInt(), 0x33))
+        button.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(0xFF7C877C.toInt(), 0x33))
     }
 }

@@ -221,7 +221,7 @@ class MainActivity : ComponentActivity() {
             msg.has("ui") -> {   // Android keeps the page's own tab bar, so only its color matters here
                 val ui = msg.optJSONObject("ui") ?: return
                 pageColor = ui.optString("bg").takeIf { COLOR.matches(it) }?.let(Color::parseColor)
-                    ?: when (ui.optString("scheme")) { "light" -> 0xFFF2F2F7.toInt(); "dark" -> Color.BLACK; else -> null }
+                    ?: when (ui.optString("scheme")) { "light" -> 0xFFF7F5EB.toInt(); "dark" -> 0xFF0F1413.toInt(); else -> null }
                 paint(pageColor ?: getColor(R.color.page))
             }
             msg.has("saveFile") -> {
