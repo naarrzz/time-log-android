@@ -1,20 +1,18 @@
 package com.narzalcaide.timelog
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.IBinder
 import android.os.SystemClock
 import android.widget.RemoteViews
 
@@ -58,44 +56,65 @@ object Notifs {
     }
 }
 
-// The Android version of the iOS Live Activity: the running tile with a ticking timer and Stop,
-// held by a foreground service so it stays pinned at the top and can't be swiped away.
+// The Android version of the iOS Live Activity: the running tile with a ticking timer and Stop.
+// It's a plain ongoing notification, with no foreground service behind it: Android itself draws the timer, so nothing of
+// ours has to keep running, and Google Play has nothing to review. It stays when the app is closed, and BootReceiver
+// brings it back after a restart or an update. Android 14 and newer let you swipe away any app's ongoing notification
+// while the phone is unlocked, with or without a service.
 object LiveNotification {
-    // Android 16 reads this extra (Notification.EXTRA_REQUEST_PROMOTED_ONGOING) to ask for a Live Update chip.
+    // Android 16 reads this extra (Notification.EXTRA_REQUEST_PROMOTED_ONGOING) to ask for a Live Update.
     private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
 
+    @SuppressLint("MissingPermission")   // canPost checks it
     fun sync(context: Context, snap: Snapshot?) {
         val nm = context.getSystemService(NotificationManager::class.java)
         val running = snap?.running
-        if (running == null) {
-            context.stopService(Intent(context, RunningService::class.java))
-            nm.cancel(Notifs.ID_RUNNING)
-            return
-        }
-        if (!Notifs.canPost(context)) return
-        try {
-            // The service reads the saved snapshot and calls startForeground.
-            context.startForegroundService(Intent(context, RunningService::class.java))
-        } catch (e: IllegalStateException) {
-            // ForegroundServiceStartNotAllowedException (Android 12+) is an IllegalStateException:
-            // fall back to a plain ongoing notification.
-            nm.notify(Notifs.ID_RUNNING, build(context, running, foreground = false))
-        } catch (e: SecurityException) {
-            nm.notify(Notifs.ID_RUNNING, build(context, running, foreground = false))
-        }
+        if (running == null) nm.cancel(Notifs.ID_RUNNING)
+        else if (Notifs.canPost(context)) nm.notify(Notifs.ID_RUNNING, build(context, running))
     }
 
-    @Suppress("UNUSED_PARAMETER")
-    fun build(context: Context, running: Running, foreground: Boolean): Notification {
+    private fun build(context: Context, running: Running): Notification {
         Notifs.ensureChannels(context)
         val color = parseColor(running.color)
-        val since = "Since " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(running.start))
+        val since = context.getString(R.string.since, java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(running.start)))
         val secondary = if (running.sub.isNullOrBlank()) since else "${running.sub} · $since"
 
-        // A real ticking timer in the content, since some phones (ColorOS) show the start time in the header
-        // instead of honoring setUsesChronometer. Not colorized: the tile color is only the thin bar, so the card
-        // matches the system's other notifications and the text keeps the system's contrast.
-        val views = RemoteViews(context.packageName, R.layout.notif_running).apply {
+        val stop = Notification.Action.Builder(
+            Icon.createWithResource(context, R.drawable.ic_stop), context.getString(R.string.stop),
+            Notifs.link(context, "timelog://stop", 1),
+        ).build()
+
+        @Suppress("DEPRECATION")
+        val builder = Notification.Builder(context, Notifs.CHANNEL_RUNNING)
+            .setSmallIcon(R.drawable.ic_stat_timer)
+            .setContentTitle(running.name)
+            .setContentText(secondary)
+            .setWhen(running.start)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setColor(color)
+            .setPriority(Notification.PRIORITY_MAX)   // older OEM sorting; channel importance rules on 8.0+
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(Notifs.link(context, "timelog://open", 0))
+            .addAction(stop)
+        if (Build.VERSION.SDK_INT >= 31) builder.setCategory(Notification.CATEGORY_STOPWATCH)
+
+        // Android 16: a Live Update (pinned on top, on the lock screen, and a chip with the timer in the status bar).
+        // Android only allows it for its own layout, so the big timer below is for every other phone.
+        val live = Build.VERSION.SDK_INT >= 36 &&
+            context.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
+        if (live) builder.addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+        else builder.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(bigTimer(context, running, color, secondary))
+        return builder.build()
+    }
+
+    // A real ticking timer in the content, since some phones (ColorOS) show the start time in the header
+    // instead of honoring setUsesChronometer. Not colorized: the tile color is only the thin bar, so the card
+    // matches the system's other notifications and the text keeps the system's contrast.
+    private fun bigTimer(context: Context, running: Running, color: Int, secondary: String) =
+        RemoteViews(context.packageName, R.layout.notif_running).apply {
             setInt(R.id.notif_accent, "setColorFilter", color)
             setTextViewText(R.id.notif_title, running.name)
             setTextViewText(R.id.notif_sub, secondary)
@@ -104,77 +123,4 @@ object LiveNotification {
                 SystemClock.elapsedRealtime() - (System.currentTimeMillis() - running.start), null, true,
             )
         }
-
-        val stop = Notification.Action.Builder(
-            Icon.createWithResource(context, R.drawable.ic_stop), "Stop",
-            Notifs.link(context, "timelog://stop", 1),
-        ).build()
-
-        @Suppress("DEPRECATION")
-        val builder = Notification.Builder(context, Notifs.CHANNEL_RUNNING)
-            .setSmallIcon(R.drawable.ic_stat_timer)
-            .setContentTitle(running.title)
-            .setContentText(secondary)
-            .setStyle(Notification.DecoratedCustomViewStyle())
-            .setCustomContentView(views)
-            .setWhen(running.start)
-            .setShowWhen(true)
-            .setUsesChronometer(true)   // for phones that honor it
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setColor(color)
-            .setPriority(Notification.PRIORITY_MAX)   // older OEM sorting; channel importance rules on 8.0+
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setContentIntent(Notifs.link(context, "timelog://open", 0))
-            .addAction(stop)
-        if (Build.VERSION.SDK_INT >= 31) {
-            builder.setCategory(Notification.CATEGORY_STOPWATCH)
-            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-        }
-        if (Build.VERSION.SDK_INT >= 36) {
-            builder.addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
-        }
-        return builder.build()
-    }
-
-    // Only for the moment the service starts after the log was already stopped.
-    fun placeholder(context: Context): Notification {
-        Notifs.ensureChannels(context)
-        return Notification.Builder(context, Notifs.CHANNEL_RUNNING)
-            .setSmallIcon(R.drawable.ic_stat_timer)
-            .setContentTitle(context.getString(R.string.app_name))
-            .build()
-    }
-}
-
-class RunningService : Service() {
-    override fun onBind(intent: Intent?): IBinder? = null
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val running = Store.load(this)?.running
-        val notification = if (running != null) LiveNotification.build(this, running, foreground = true)
-        else LiveNotification.placeholder(this)
-        try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(Notifs.ID_RUNNING, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-            } else {
-                startForeground(Notifs.ID_RUNNING, notification)
-            }
-        } catch (e: RuntimeException) {
-            // Not allowed to go foreground right now (say, restarted in the background): plain notification instead.
-            if (running != null && Notifs.canPost(this)) {
-                getSystemService(NotificationManager::class.java)
-                    .notify(Notifs.ID_RUNNING, LiveNotification.build(this, running, foreground = false))
-            }
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        if (running == null) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        // If the system kills the process, bring the timer back from the saved snapshot.
-        return START_STICKY
-    }
 }
