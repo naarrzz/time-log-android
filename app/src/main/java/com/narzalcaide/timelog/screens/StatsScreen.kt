@@ -116,7 +116,7 @@ private fun TimeCard(u: Shell, m: WeekModel, sweep: () -> Float) {
             else if (m.days.isNotEmpty()) {
                 WeekBars(m, hit, sweep, { if (m.whoOn == null) page.openDay(it) else day = if (day == it) null else it }) { hit = it; if (m.whoOn != null) day = it.first }
                 Row(Modifier.padding(horizontal = 40.dp)) { Axis(Modifier.padding(top = 2.dp)) }
-                Picked(m, hit) { if (m.whoOn == null) page.openDay(it) else day = it }
+                if (m.whoOn == null || hit != null) Picked(m, hit) { if (m.whoOn == null) page.openDay(it) else day = it }
             }
             if (m.note.isNotEmpty()) Quiet(m.note, Modifier.padding(top = 10.dp))
             val open = m.days.firstOrNull { it.key == day }
@@ -211,7 +211,7 @@ private fun Month(m: WeekModel, days: List<WeekDay>, sweep: () -> Float, open: (
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(5.dp)) {
                 week.forEach { d ->
                     if (d == null) Spacer(Modifier.weight(1f))
-                    else Column((if (d.off) Modifier.weight(1f).graphicsLayer { alpha = .35f } else Modifier.weight(1f).press(shape, label = d.label) { open(d.key) })
+                    else Column((if (d.off) Modifier.weight(1f).graphicsLayer { alpha = .35f } else Modifier.weight(1f).press(shape) { open(d.key) }.semantics { contentDescription = "${d.label}, ${d.hours}" })
                         .background(c.fill, shape).then(if (d.today) Modifier.border(2.dp, c.accent, shape) else Modifier).height(54.dp).padding(5.dp), Arrangement.spacedBy(4.dp)) {
                         T(d.n, 12f, 600, lines = 1, line = 1.2f)
                         if (!d.off) {
