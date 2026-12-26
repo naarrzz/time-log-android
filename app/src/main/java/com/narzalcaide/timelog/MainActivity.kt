@@ -23,6 +23,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONException
+import org.json.JSONObject
+import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
@@ -72,32 +77,26 @@ class MainActivity : ComponentActivity() {
         web = findViewById(R.id.web)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
-        web.addJavascriptInterface(Bridge(), "TimeLogAndroid")
+        bridge()
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
         onBackPressedDispatcher.addCallback(this, back)
 
-        if (move.needed()) move.start(web)
+        if (!BuildConfig.DEBUG && move.needed()) move.start(web)
         else if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL)
-        if (savedInstanceState == null) handleLink(intent)
-        askForNotificationsOnce()
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleLink(intent)
     }
 
     override fun onResume() {
         super.onResume()
         web.onResume()
-        // Timers pause in the background, so ask the page to report again.
-        run("refresh", null)
+        front = this
+        catchUp()
         Updater.checkInBackground(this)
     }
 
     override fun onPause() {
+        front = null
+        pageHasTaps = false
         web.onPause()
         super.onPause()
     }
@@ -112,33 +111,59 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    // timelog://open, timelog://stop, timelog://tile/<id>
-    private fun handleLink(intent: Intent?) {
-        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        val uri = intent.data ?: return
-        if (uri.scheme != "timelog") return
-        when (uri.host) {
-            "stop" -> run("stop", null)
-            "tile" -> uri.pathSegments.firstOrNull()?.let { run("tile", it) }
-        }
+    /** The app is in front, or its page just finished loading. */
+    private fun catchUp() {
+        if (pageReady && PhoneToken.load(this) == null) evaluate("if (window.timeLogAction) window.timeLogAction('needToken');")
+        // Taps that couldn't be sent when they were made get one more try. What still can't go is the page's to log.
+        if (TapQueue.load(this).any { !it.sent }) {
+            thread(name = "send-taps-open") { TapSender.flush(applicationContext); runOnUiThread { if (front == this) takeTaps() } }
+        } else takeTaps()
+        // Timers pause in the background, so ask the page to report again.
+        evaluate("if (window.timeLogAction) window.timeLogAction('refresh');")
     }
 
-    // Calls back into the page. The page holds stop/tile itself until its logs have loaded.
-    private fun run(action: String, id: String?) {
-        val arg = id?.filter { it.isLetterOrDigit() || it == '-' || it == '_' }?.let { "'$it'" } ?: "null"
-        evaluate("if (window.timeLogAction) window.timeLogAction('$action', $arg);")
+    /**
+     * Hands the page the taps it hasn't seen, with the time of each. Ones the server already has are marked sent: the page
+     * only shows those until the server's copy reaches it. They stay saved until the page answers with queueDone, so a page
+     * that never loaded loses nothing. False if the page isn't up.
+     */
+    fun takeTaps(): Boolean {
+        if (!pageReady) return false
+        val taps = TapQueue.load(this)
+        if (taps.isEmpty()) return true
+        pageHasTaps = taps.any { !it.sent }
+        web.evaluateJavascript("if (window.timeLogAction) window.timeLogAction('queue', ${Tap.json(taps)});", null)
+        return true
     }
 
     private fun evaluate(js: String) {
         if (pageReady) web.evaluateJavascript(js, null) else queued.add(js)
     }
 
+    /** Messages from the page, same as the iPhone app gets. Main thread. */
     private fun receive(text: String) {
-        val snap = Snapshot.parse(text) ?: return   // {ui:{...}} and anything else: ignored, Android keeps the web nav
-        Store.save(this, text)
-        LiveNotification.sync(this, snap)
-        Alerts.schedule(this, snap)
-        TimerWidget.updateAll(this)
+        val msg = try { JSONObject(text) } catch (_: JSONException) { return }
+        when {
+            msg.has("phoneToken") -> {
+                val token = msg.optString("phoneToken")
+                if (token.isEmpty()) { TapQueue.signedOut(this); SendTapsJob.cancel(this) }   // also a guest's page, each time it opens
+                else TapQueue.signedIn(this, token)
+            }
+            msg.has("queueDone") -> {
+                val done = msg.optJSONArray("queueDone") ?: return
+                TapQueue.remove(this, (0 until done.length()).map { done.optLong(it) }.toSet())
+                pageHasTaps = false
+                // The page may have left a tap out (a deleted tile, say), and then has nothing new to report by itself.
+                evaluate("if (window.timeLogAction) window.timeLogAction('refresh');")
+            }
+            else -> Snapshot.parse(text)?.let { page ->   // {ui:{...}} isn't one: Android keeps the web nav
+                // The page can still be on what it had saved, so taps it hasn't taken in yet count on top of it.
+                val snap = TapQueue.load(this).fold(page) { s, tap -> s.with(tap) }
+                Store.save(this, snap)
+                Show.all(this, snap)
+                if (page.tiles.isNotEmpty()) askForNotificationsOnce()   // not on the login screen
+            }
+        }
     }
 
     private fun askForNotificationsOnce() {
@@ -150,17 +175,24 @@ class MainActivity : ComponentActivity() {
         askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    // window.TimeLogAndroid.postMessage(JSON.stringify(state)), same messages as iOS.
-    // Called on a background thread; only the Time Log site is listened to.
-    inner class Bridge {
-        @JavascriptInterface
-        fun postMessage(text: String) {
-            runOnUiThread {
-                if (isDestroyed) return@runOnUiThread
-                val host = web.url?.let { Uri.parse(it).host }
-                if (host == HOST) receive(text)
+    /**
+     * window.TimeLogAndroid.postMessage(JSON.stringify(state)), same messages as iOS. Only Time Log's own pages get it,
+     * and timeLogSendsTaps tells the page that this app saves taps by itself (Taps.kt).
+     */
+    @SuppressLint("JavascriptInterface")
+    private fun bridge() {
+        val origins = setOf(BuildConfig.SITE)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addWebMessageListener(web, "TimeLogAndroid", origins) { _, message, _, mainFrame, _ ->
+                if (mainFrame && !isDestroyed) message.data?.let(::receive)
             }
-        }
+            WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true;", origins)
+        } else web.addJavascriptInterface(OldBridge(), "TimeLogAndroid")   // a very old WebView: no saving taps by itself
+    }
+
+    private inner class OldBridge {
+        @JavascriptInterface
+        fun postMessage(text: String) = runOnUiThread { if (!isDestroyed && Uri.parse(web.url ?: "").host == HOST) receive(text) }
     }
 
     private inner class Client : WebViewClient() {
@@ -169,10 +201,6 @@ class MainActivity : ComponentActivity() {
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val uri = request.url
-            if (uri.scheme == "timelog") {
-                handleLink(Intent(Intent.ACTION_VIEW, uri))
-                return true
-            }
             if (uri.host == HOST) return false
             // Anything else (help links, mailto) opens outside the app.
             try {
@@ -196,6 +224,7 @@ class MainActivity : ComponentActivity() {
             pageReady = true
             queued.forEach { view.evaluateJavascript(it, null) }
             queued.clear()
+            if (front == this@MainActivity) catchUp()
             healIfSyncMissing(view)
         }
 
@@ -237,7 +266,15 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val HOST = "time.narzangelo.com"
-        const val START_URL = "https://time.narzangelo.com/"
+        private val HOST = Uri.parse(BuildConfig.SITE).host
+        private const val START_URL = BuildConfig.SITE + BuildConfig.PAGE
+
+        /** The app while it's in front, for a tap made meanwhile (Stop in the notification shade, say). Main thread. */
+        @SuppressLint("StaticFieldLeak")   // cleared in onPause
+        var front: MainActivity? = null
+            private set
+        /** The page in front was given taps to log and hasn't answered yet, so nothing else sends them. */
+        @Volatile var pageHasTaps = false
+            private set
     }
 }

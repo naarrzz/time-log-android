@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same as data_extraction_rules.xml, for Android 11 and older. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="phone.xml" />
+    <exclude domain="sharedpref" path="timelog.xml" />
+    <exclude domain="root" path="app_webview/Default/IndexedDB" />
+</full-backup-content>

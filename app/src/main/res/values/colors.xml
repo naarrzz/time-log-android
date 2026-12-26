@@ -4,4 +4,5 @@
     <color name="widget_text">#000000</color>
     <color name="widget_text_2">#6C6C70</color>
     <color name="icon_bg">#121513</color>
+    <color name="soft">#EFEFF4</color>
 </resources>
