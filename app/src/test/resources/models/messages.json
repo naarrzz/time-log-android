@@ -1,0 +1,92 @@
+[
+ {
+  "toast": {
+   "id": 5,
+   "text": "Side projects + Scroll? Look at you multitasking.",
+   "actions": [
+    {
+     "i": 0,
+     "t": "Started earlier?",
+     "kind": "tap",
+     "value": null
+    }
+   ],
+   "ms": 4000
+  }
+ },
+ {
+  "toast": {
+   "id": 6,
+   "text": "Side quest complete: Scroll.",
+   "actions": [],
+   "ms": 2500
+  }
+ },
+ {
+  "toast": {
+   "id": 7,
+   "text": "Tapos na ang Side projects. Nice.",
+   "actions": [],
+   "ms": 2500
+  }
+ },
+ {
+  "toast": {
+   "id": 8,
+   "text": "Gym, noted!",
+   "actions": [
+    {
+     "i": 0,
+     "t": "Kanina pa?",
+     "kind": "tap",
+     "value": null
+    }
+   ],
+   "ms": 4000
+  }
+ },
+ {
+  "toast": null
+ },
+ {
+  "toast": {
+   "id": 9,
+   "text": "Kain, noted!",
+   "actions": [
+    {
+     "i": 0,
+     "t": "Kanina pa?",
+     "kind": "tap",
+     "value": null
+    }
+   ],
+   "ms": 4000
+  }
+ },
+ {
+  "ui": {
+   "tab": "now",
+   "show": false,
+   "badge": 0,
+   "scheme": "auto",
+   "bg": "#0F1413",
+   "web": "login"
+  }
+ },
+ {
+  "ui": {
+   "tab": "now",
+   "show": true,
+   "badge": 42,
+   "scheme": "auto",
+   "bg": "#0F1413",
+   "web": null
+  }
+ },
+ {
+  "changed": 19
+ },
+ {
+  "changed": 20
+ }
+]

@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // The Play Store upload key lives outside the repo: ~/.android/timelog-upload.properties (storeFile, storePassword, keyAlias, keyPassword).
@@ -19,8 +20,8 @@ android {
         applicationId = "com.narzalcaide.timelog"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.4.1"
+        versionCode = 8
+        versionName = "0.5.0"
     }
 
     signingConfigs {
@@ -74,6 +75,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     compileOptions {
@@ -91,6 +93,12 @@ dependencies {
     implementation("androidx.activity:activity:1.11.0")
     implementation("androidx.core:core:1.17.0")
     implementation("androidx.webkit:webkit:1.14.0")
+    // The app's own screens (screens/): Compose draws them over the page, which stays the engine.
+    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.activity:activity-compose:1.11.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // Continue with Google
     implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0") // Android 13 and older

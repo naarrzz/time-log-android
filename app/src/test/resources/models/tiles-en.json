@@ -1,0 +1,162 @@
+{
+ "list": [
+  {
+   "id": "intern",
+   "name": "Internship",
+   "c": "#2F6FBF",
+   "hidden": false,
+   "subs": [
+    "Tickets",
+    "Meeting",
+    "Deep work"
+   ]
+  },
+  {
+   "id": "school",
+   "name": "School",
+   "c": "#7A4FC9",
+   "hidden": false,
+   "subs": [
+    "Class",
+    "Assignment",
+    "Thesis",
+    "Exam"
+   ]
+  },
+  {
+   "id": "gym",
+   "name": "Gym",
+   "c": "#C9A227",
+   "hidden": false,
+   "subs": [
+    "Push",
+    "Pull",
+    "Legs",
+    "Cardio"
+   ]
+  },
+  {
+   "id": "content",
+   "name": "Content",
+   "c": "#E0682B",
+   "hidden": false,
+   "subs": [
+    "Script",
+    "Shoot",
+    "Edit",
+    "Post"
+   ]
+  },
+  {
+   "id": "coaching",
+   "name": "Coaching",
+   "c": "#1F8A6B",
+   "hidden": false,
+   "subs": [
+    "Check-ins",
+    "Programming",
+    "Calls"
+   ]
+  },
+  {
+   "id": "biyahe",
+   "name": "Biyahe",
+   "c": "#7C8A93",
+   "hidden": false,
+   "subs": [
+    "Car",
+    "Jeep",
+    "Motor",
+    "LRT",
+    "MRT",
+    "Tric",
+    "Bus"
+   ]
+  },
+  {
+   "id": "side",
+   "name": "Side projects",
+   "c": "#3AA0B8",
+   "hidden": false,
+   "subs": [
+    "Coding",
+    "Planning"
+   ]
+  },
+  {
+   "id": "kain",
+   "name": "Kain",
+   "c": "#8DB255",
+   "hidden": false,
+   "subs": [
+    "Breakfast",
+    "Lunch",
+    "Dinner",
+    "Snack"
+   ]
+  },
+  {
+   "id": "scroll",
+   "name": "Scroll",
+   "c": "#D14B4B",
+   "hidden": false,
+   "subs": [
+    "TikTok",
+    "IG",
+    "FB",
+    "YouTube"
+   ]
+  },
+  {
+   "id": "tulog",
+   "name": "Tulog/Pahinga",
+   "c": "#3E4A7A",
+   "hidden": false,
+   "subs": [
+    "Tulog",
+    "Nap",
+    "Pahinga"
+   ]
+  }
+ ],
+ "colors": [
+  "#2F6FBF",
+  "#7A4FC9",
+  "#C2437A",
+  "#9C6B3F",
+  "#1F8A6B",
+  "#0F8F86",
+  "#D9739A",
+  "#C9A227",
+  "#E0682B",
+  "#3AA0B8",
+  "#5FB8A0",
+  "#8A7F6D",
+  "#A05FC0",
+  "#E39A3B",
+  "#6D7FD6",
+  "#7C8A93",
+  "#8DB255",
+  "#D14B4B",
+  "#3E4A7A",
+  "#4FB394"
+ ],
+ "fresh": "#4FB394",
+ "max": 24,
+ "t": {
+  "title": "Edit tiles",
+  "text": "Rename, recolor, reorder, go. Old logs stay safe even if you remove a tile.",
+  "add": "+ Add tile",
+  "cancel": "Cancel",
+  "save": "Save",
+  "remove": "Remove",
+  "back": "Put back",
+  "removed": "Removed tiles (0)",
+  "hideRemoved": "Hide removed",
+  "name": "Name",
+  "subs": "Sub-labels",
+  "subsHint": "Sub-labels (optional): like what?",
+  "color": "Kulay",
+  "move": "Drag up or down"
+ }
+}

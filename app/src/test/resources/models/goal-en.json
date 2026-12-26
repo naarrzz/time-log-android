@@ -1,0 +1,160 @@
+{
+ "id": "g1",
+ "isNew": false,
+ "cat": "gym",
+ "kind": "goal",
+ "per": "day",
+ "times": 5,
+ "hours": 1.5,
+ "cats": [
+  {
+   "id": "intern",
+   "name": "Internship",
+   "c": "#2F6FBF",
+   "mark": "#2F6FBF",
+   "tile": "#2F6FBF",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "school",
+   "name": "School",
+   "c": "#7A4FC9",
+   "mark": "#7F56CB",
+   "tile": "#7A4FC9",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "gym",
+   "name": "Gym",
+   "c": "#C9A227",
+   "mark": "#C9A227",
+   "tile": "#C9A227",
+   "on": "#1D1C08",
+   "hidden": false
+  },
+  {
+   "id": "content",
+   "name": "Content",
+   "c": "#E0682B",
+   "mark": "#E0682B",
+   "tile": "#BE5825",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "coaching",
+   "name": "Coaching",
+   "c": "#1F8A6B",
+   "mark": "#1F8A6B",
+   "tile": "#1E8467",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "biyahe",
+   "name": "Biyahe",
+   "c": "#7C8A93",
+   "mark": "#7C8A93",
+   "tile": "#69757D",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "side",
+   "name": "Side projects",
+   "c": "#3AA0B8",
+   "mark": "#3AA0B8",
+   "tile": "#2D7D90",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "kain",
+   "name": "Kain",
+   "c": "#8DB255",
+   "mark": "#8DB255",
+   "tile": "#8DB255",
+   "on": "#1D1C08",
+   "hidden": false
+  },
+  {
+   "id": "scroll",
+   "name": "Scroll",
+   "c": "#D14B4B",
+   "mark": "#D14B4B",
+   "tile": "#C94848",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "tulog",
+   "name": "Tulog/Pahinga",
+   "c": "#3E4A7A",
+   "mark": "#626B93",
+   "tile": "#3E4A7A",
+   "on": "#fff",
+   "hidden": false
+  }
+ ],
+ "kinds": [
+  {
+   "v": "goal",
+   "t": "Goal"
+  },
+  {
+   "v": "limit",
+   "t": "Limit"
+  }
+ ],
+ "pers": [
+  {
+   "v": "day",
+   "t": "Per day"
+  },
+  {
+   "v": "week",
+   "t": "Per week"
+  }
+ ],
+ "timesOpts": [
+  {
+   "v": 7,
+   "t": "Every day"
+  },
+  {
+   "v": 6,
+   "t": "6x"
+  },
+  {
+   "v": 5,
+   "t": "5x"
+  },
+  {
+   "v": 4,
+   "t": "4x"
+  },
+  {
+   "v": 3,
+   "t": "3x"
+  },
+  {
+   "v": 2,
+   "t": "2x"
+  },
+  {
+   "v": 1,
+   "t": "1x"
+  }
+ ],
+ "t": {
+  "title": "Goal or limit",
+  "tile": "Which tile?",
+  "times": "How many times a week?",
+  "hours": "How many hours?",
+  "save": "Save",
+  "cancel": "Nvm",
+  "del": "Delete"
+ }
+}

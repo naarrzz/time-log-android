@@ -1,0 +1,697 @@
+{
+ "date": "Sun, Dec 27",
+ "live": {
+  "cat": {
+   "id": "side",
+   "name": "Side projects",
+   "c": "#3AA0B8",
+   "mark": "#3AA0B8",
+   "tile": "#2D7D90",
+   "on": "#fff",
+   "hidden": false
+  },
+  "label": "Busy since 7:50 PM",
+  "start": 1798372252204,
+  "logStart": 1798372252204,
+  "subDur": null,
+  "sub": "Coding",
+  "subs": [
+   "Coding",
+   "Planning"
+  ],
+  "kas": [
+   {
+    "cat": {
+     "id": "scroll",
+     "name": "Scroll",
+     "c": "#D14B4B",
+     "mark": "#D14B4B",
+     "tile": "#C94848",
+     "on": "#fff",
+     "hidden": false
+    },
+    "start": 1798375257547,
+    "dur": "0m"
+   }
+  ],
+  "kasQuick": [
+   {
+    "id": "intern",
+    "name": "Internship",
+    "c": "#2F6FBF",
+    "mark": "#2F6FBF",
+    "tile": "#2F6FBF",
+    "on": "#fff",
+    "hidden": false
+   },
+   {
+    "id": "kain",
+    "name": "Kain",
+    "c": "#8DB255",
+    "mark": "#8DB255",
+    "tile": "#8DB255",
+    "on": "#1D1C08",
+    "hidden": false
+   },
+   {
+    "id": "scroll",
+    "name": "Scroll",
+    "c": "#D14B4B",
+    "mark": "#D14B4B",
+    "tile": "#C94848",
+    "on": "#fff",
+    "hidden": false
+   }
+  ],
+  "kasAll": [
+   {
+    "id": "intern",
+    "name": "Internship",
+    "c": "#2F6FBF",
+    "mark": "#2F6FBF",
+    "tile": "#2F6FBF",
+    "on": "#fff",
+    "hidden": false
+   },
+   {
+    "id": "school",
+    "name": "School",
+    "c": "#7A4FC9",
+    "mark": "#7F56CB",
+    "tile": "#7A4FC9",
+    "on": "#fff",
+    "hidden": false
+   },
+   {
+    "id": "gym",
+    "name": "Gym",
+    "c": "#C9A227",
+    "mark": "#C9A227",
+    "tile": "#C9A227",
+    "on": "#1D1C08",
+    "hidden": false
+   },
+   {
+    "id": "content",
+    "name": "Content",
+    "c": "#E0682B",
+    "mark": "#E0682B",
+    "tile": "#BE5825",
+    "on": "#fff",
+    "hidden": false
+   },
+   {
+    "id": "coaching",
+    "name": "Coaching",
+    "c": "#1F8A6B",
+    "mark": "#1F8A6B",
+    "tile": "#1E8467",
+    "on": "#fff",
+    "hidden": false
+   },
+   {
+    "id": "biyahe",
+    "name": "Biyahe",
+    "c": "#7C8A93",
+    "mark": "#7C8A93",
+    "tile": "#69757D",
+    "on": "#fff",
+    "hidden": false
+   },
+   {
+    "id": "kain",
+    "name": "Kain",
+    "c": "#8DB255",
+    "mark": "#8DB255",
+    "tile": "#8DB255",
+    "on": "#1D1C08",
+    "hidden": false
+   },
+   {
+    "id": "scroll",
+    "name": "Scroll",
+    "c": "#D14B4B",
+    "mark": "#D14B4B",
+    "tile": "#C94848",
+    "on": "#fff",
+    "hidden": false
+   },
+   {
+    "id": "tulog",
+    "name": "Tulog/Pahinga",
+    "c": "#3E4A7A",
+    "mark": "#626B93",
+    "tile": "#3E4A7A",
+    "on": "#fff",
+    "hidden": false
+   }
+  ],
+  "kasHint": "Ano pa ang ginagawa mo nang sabay? Hindi ito dagdag sa oras mo, pero makikita kung nahati ang atensyon mo."
+ },
+ "idle": {
+  "label": "Wala kang ganap?",
+  "title": "Tap ka lang sa baba"
+ },
+ "tiles": [
+  {
+   "id": "intern",
+   "name": "Internship",
+   "c": "#2F6FBF",
+   "mark": "#2F6FBF",
+   "tile": "#2F6FBF",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "",
+   "run": false
+  },
+  {
+   "id": "school",
+   "name": "School",
+   "c": "#7A4FC9",
+   "mark": "#7F56CB",
+   "tile": "#7A4FC9",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "",
+   "run": false
+  },
+  {
+   "id": "gym",
+   "name": "Gym",
+   "c": "#C9A227",
+   "mark": "#C9A227",
+   "tile": "#C9A227",
+   "on": "#1D1C08",
+   "hidden": false,
+   "dur": "1h 30m",
+   "run": false
+  },
+  {
+   "id": "content",
+   "name": "Content",
+   "c": "#E0682B",
+   "mark": "#E0682B",
+   "tile": "#BE5825",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "2h 30m",
+   "run": false
+  },
+  {
+   "id": "coaching",
+   "name": "Coaching",
+   "c": "#1F8A6B",
+   "mark": "#1F8A6B",
+   "tile": "#1E8467",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "1h 30m",
+   "run": false
+  },
+  {
+   "id": "biyahe",
+   "name": "Biyahe",
+   "c": "#7C8A93",
+   "mark": "#7C8A93",
+   "tile": "#69757D",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "45m",
+   "run": false
+  },
+  {
+   "id": "side",
+   "name": "Side projects",
+   "c": "#3AA0B8",
+   "mark": "#3AA0B8",
+   "tile": "#2D7D90",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "4h 20m",
+   "run": true
+  },
+  {
+   "id": "kain",
+   "name": "Kain",
+   "c": "#8DB255",
+   "mark": "#8DB255",
+   "tile": "#8DB255",
+   "on": "#1D1C08",
+   "hidden": false,
+   "dur": "1h 15m",
+   "run": false
+  },
+  {
+   "id": "scroll",
+   "name": "Scroll",
+   "c": "#D14B4B",
+   "mark": "#D14B4B",
+   "tile": "#C94848",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "",
+   "run": false
+  },
+  {
+   "id": "tulog",
+   "name": "Tulog/Pahinga",
+   "c": "#3E4A7A",
+   "mark": "#626B93",
+   "tile": "#3E4A7A",
+   "on": "#fff",
+   "hidden": false,
+   "dur": "6h 30m",
+   "run": false
+  }
+ ],
+ "day": {
+  "key": "2026-12-26",
+  "title": "Kahapon",
+  "today": false,
+  "ready": true,
+  "min": "2026-12-08",
+  "max": "2026-12-27",
+  "segs": [
+   {
+    "s": 0,
+    "e": 0.2708333333333333,
+    "cat": {
+     "id": "tulog",
+     "name": "Tulog/Pahinga",
+     "c": "#3E4A7A",
+     "mark": "#626B93",
+     "tile": "#3E4A7A",
+     "on": "#fff",
+     "hidden": false
+    }
+   },
+   {
+    "s": 0.2916666666666667,
+    "e": 0.3541666666666667,
+    "cat": {
+     "id": "gym",
+     "name": "Gym",
+     "c": "#C9A227",
+     "mark": "#C9A227",
+     "tile": "#C9A227",
+     "on": "#1D1C08",
+     "hidden": false
+    }
+   },
+   {
+    "s": 0.3541666666666667,
+    "e": 0.375,
+    "cat": {
+     "id": "kain",
+     "name": "Kain",
+     "c": "#8DB255",
+     "mark": "#8DB255",
+     "tile": "#8DB255",
+     "on": "#1D1C08",
+     "hidden": false
+    }
+   },
+   {
+    "s": 0.3958333333333333,
+    "e": 0.5,
+    "cat": {
+     "id": "content",
+     "name": "Content",
+     "c": "#E0682B",
+     "mark": "#E0682B",
+     "tile": "#BE5825",
+     "on": "#fff",
+     "hidden": false
+    }
+   },
+   {
+    "s": 0.5,
+    "e": 0.53125,
+    "cat": {
+     "id": "kain",
+     "name": "Kain",
+     "c": "#8DB255",
+     "mark": "#8DB255",
+     "tile": "#8DB255",
+     "on": "#1D1C08",
+     "hidden": false
+    }
+   },
+   {
+    "s": 0.5416666666666666,
+    "e": 0.6875,
+    "cat": {
+     "id": "side",
+     "name": "Side projects",
+     "c": "#3AA0B8",
+     "mark": "#3AA0B8",
+     "tile": "#2D7D90",
+     "on": "#fff",
+     "hidden": false
+    }
+   },
+   {
+    "s": 0.7083333333333334,
+    "e": 0.7395833333333334,
+    "cat": {
+     "id": "biyahe",
+     "name": "Biyahe",
+     "c": "#7C8A93",
+     "mark": "#7C8A93",
+     "tile": "#69757D",
+     "on": "#fff",
+     "hidden": false
+    }
+   },
+   {
+    "s": 0.75,
+    "e": 0.8125,
+    "cat": {
+     "id": "coaching",
+     "name": "Coaching",
+     "c": "#1F8A6B",
+     "mark": "#1F8A6B",
+     "tile": "#1E8467",
+     "on": "#fff",
+     "hidden": false
+    }
+   }
+  ],
+  "now": null,
+  "logs": [
+   {
+    "id": "l1x7test0000owner",
+    "live": false,
+    "cat": {
+     "id": "coaching",
+     "name": "Coaching",
+     "c": "#1F8A6B",
+     "mark": "#1F8A6B",
+     "tile": "#1E8467",
+     "on": "#fff",
+     "hidden": false
+    },
+    "title": "Coaching",
+    "sub": null,
+    "when": "6:00 PM – 7:30 PM",
+    "dur": "1h 30m",
+    "kas": null,
+    "shared": false,
+    "trip": null,
+    "again": true
+   },
+   {
+    "id": "l1x6test0000owner",
+    "live": false,
+    "cat": {
+     "id": "biyahe",
+     "name": "Biyahe",
+     "c": "#7C8A93",
+     "mark": "#7C8A93",
+     "tile": "#69757D",
+     "on": "#fff",
+     "hidden": false
+    },
+    "title": "Biyahe",
+    "sub": "Jeep",
+    "when": "5:00 PM – 5:45 PM",
+    "dur": "45m",
+    "kas": null,
+    "shared": false,
+    "trip": null,
+    "again": true
+   },
+   {
+    "id": "l1x5test0000owner",
+    "live": false,
+    "cat": {
+     "id": "side",
+     "name": "Side projects",
+     "c": "#3AA0B8",
+     "mark": "#3AA0B8",
+     "tile": "#2D7D90",
+     "on": "#fff",
+     "hidden": false
+    },
+    "title": "Side projects",
+    "sub": null,
+    "when": "1:00 PM – 4:30 PM",
+    "dur": "3h 30m",
+    "kas": null,
+    "shared": false,
+    "trip": null,
+    "again": true
+   },
+   {
+    "id": "l1x4test0000owner",
+    "live": false,
+    "cat": {
+     "id": "kain",
+     "name": "Kain",
+     "c": "#8DB255",
+     "mark": "#8DB255",
+     "tile": "#8DB255",
+     "on": "#1D1C08",
+     "hidden": false
+    },
+    "title": "Kain",
+    "sub": null,
+    "when": "12:00 PM – 12:45 PM",
+    "dur": "45m",
+    "kas": "Kasabay: Scroll 30m",
+    "shared": false,
+    "trip": null,
+    "again": true
+   },
+   {
+    "id": "l1x3test0000owner",
+    "live": false,
+    "cat": {
+     "id": "content",
+     "name": "Content",
+     "c": "#E0682B",
+     "mark": "#E0682B",
+     "tile": "#BE5825",
+     "on": "#fff",
+     "hidden": false
+    },
+    "title": "Content",
+    "sub": null,
+    "when": "9:30 AM – 12:00 PM",
+    "dur": "2h 30m",
+    "kas": null,
+    "shared": false,
+    "trip": null,
+    "again": true
+   },
+   {
+    "id": "l1x2test0000owner",
+    "live": false,
+    "cat": {
+     "id": "kain",
+     "name": "Kain",
+     "c": "#8DB255",
+     "mark": "#8DB255",
+     "tile": "#8DB255",
+     "on": "#1D1C08",
+     "hidden": false
+    },
+    "title": "Kain",
+    "sub": null,
+    "when": "8:30 AM – 9:00 AM",
+    "dur": "30m",
+    "kas": null,
+    "shared": false,
+    "trip": null,
+    "again": true
+   },
+   {
+    "id": "l1x1test0000owner",
+    "live": false,
+    "cat": {
+     "id": "gym",
+     "name": "Gym",
+     "c": "#C9A227",
+     "mark": "#C9A227",
+     "tile": "#C9A227",
+     "on": "#1D1C08",
+     "hidden": false
+    },
+    "title": "Gym",
+    "sub": null,
+    "when": "7:00 AM – 8:30 AM",
+    "dur": "1h 30m",
+    "kas": null,
+    "shared": false,
+    "trip": null,
+    "again": true
+   },
+   {
+    "id": "l1x0test0000owner",
+    "live": false,
+    "cat": {
+     "id": "tulog",
+     "name": "Tulog/Pahinga",
+     "c": "#3E4A7A",
+     "mark": "#626B93",
+     "tile": "#3E4A7A",
+     "on": "#fff",
+     "hidden": false
+    },
+    "title": "Tulog/Pahinga",
+    "sub": null,
+    "when": "12:00 AM – 6:30 AM",
+    "dur": "6h 30m",
+    "kas": null,
+    "shared": false,
+    "trip": null,
+    "again": true
+   }
+  ],
+  "empty": "Walang naka-log dito.",
+  "totals": [
+   {
+    "cat": {
+     "id": "tulog",
+     "name": "Tulog/Pahinga",
+     "c": "#3E4A7A",
+     "mark": "#626B93",
+     "tile": "#3E4A7A",
+     "on": "#fff",
+     "hidden": false
+    },
+    "dur": "6h 30m",
+    "pct": "37%",
+    "part": 1
+   },
+   {
+    "cat": {
+     "id": "side",
+     "name": "Side projects",
+     "c": "#3AA0B8",
+     "mark": "#3AA0B8",
+     "tile": "#2D7D90",
+     "on": "#fff",
+     "hidden": false
+    },
+    "dur": "3h 30m",
+    "pct": "20%",
+    "part": 0.5384615384615384
+   },
+   {
+    "cat": {
+     "id": "content",
+     "name": "Content",
+     "c": "#E0682B",
+     "mark": "#E0682B",
+     "tile": "#BE5825",
+     "on": "#fff",
+     "hidden": false
+    },
+    "dur": "2h 30m",
+    "pct": "14%",
+    "part": 0.38461538461538464
+   },
+   {
+    "cat": {
+     "id": "gym",
+     "name": "Gym",
+     "c": "#C9A227",
+     "mark": "#C9A227",
+     "tile": "#C9A227",
+     "on": "#1D1C08",
+     "hidden": false
+    },
+    "dur": "1h 30m",
+    "pct": "9%",
+    "part": 0.23076923076923078
+   },
+   {
+    "cat": {
+     "id": "coaching",
+     "name": "Coaching",
+     "c": "#1F8A6B",
+     "mark": "#1F8A6B",
+     "tile": "#1E8467",
+     "on": "#fff",
+     "hidden": false
+    },
+    "dur": "1h 30m",
+    "pct": "9%",
+    "part": 0.23076923076923078
+   },
+   {
+    "cat": {
+     "id": "kain",
+     "name": "Kain",
+     "c": "#8DB255",
+     "mark": "#8DB255",
+     "tile": "#8DB255",
+     "on": "#1D1C08",
+     "hidden": false
+    },
+    "dur": "1h 15m",
+    "pct": "7%",
+    "part": 0.19230769230769232
+   },
+   {
+    "cat": {
+     "id": "biyahe",
+     "name": "Biyahe",
+     "c": "#7C8A93",
+     "mark": "#7C8A93",
+     "tile": "#69757D",
+     "on": "#fff",
+     "hidden": false
+    },
+    "dur": "45m",
+    "pct": "4%",
+    "part": 0.11538461538461539
+   }
+  ],
+  "partner": []
+ },
+ "t": {
+  "title": "Ngayon",
+  "axis": [
+   "12 AM",
+   "6 AM",
+   "12 PM",
+   "6 PM",
+   "12 AM"
+  ],
+  "ask": "So, anong ganap?",
+  "editTiles": "Edit tiles",
+  "edit": "Edit",
+  "stop": "Stop na",
+  "kasabay": "+ Kasabay",
+  "kasabayOn": "Kasabay",
+  "kasEnd": "Tapusin ang Kasabay",
+  "specifically": "+ Specifically",
+  "specificallyOn": "Specifically",
+  "addTile": "Add tile",
+  "more": "Iba pa",
+  "less": "Less",
+  "total": "Total",
+  "today": "Today",
+  "addLog": "Magdagdag ng log",
+  "prevDay": "Nakaraang araw",
+  "nextDay": "Susunod na araw",
+  "pickDay": "Pumili ng araw",
+  "start": "Simulan",
+  "earlier": "I-log ng mas maaga",
+  "again": "Simulan ulit",
+  "editLog": "I-edit",
+  "del": "Burahin",
+  "stopMenu": "Stop",
+  "sharedYou": "Shared sa'yo",
+  "addTheirs": "Idagdag",
+  "haveIt": "Nasa log mo na",
+  "shared": "Shared",
+  "since": "Since when?",
+  "subNew": "Ano 'yan?",
+  "add": "Add",
+  "nvm": "Nvm",
+  "ok": "Goods"
+ }
+}
