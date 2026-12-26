@@ -17,6 +17,7 @@ import android.widget.TextView
 internal class Cover(private val view: View, private val connectivity: ConnectivityManager, private val retry: () -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     private val logo = view.findViewById<View>(R.id.cover_logo)
+    private val offline = view.findViewById<View>(R.id.cover_offline)
     private val words = view.findViewById<View>(R.id.cover_words)
     var failed = false
         private set
@@ -57,6 +58,7 @@ internal class Cover(private val view: View, private val connectivity: Connectiv
         main.removeCallbacks(late)
         view.animate().cancel()
         view.alpha = 1f; view.isClickable = true; view.visibility = View.VISIBLE
+        logo.visibility = View.GONE; offline.visibility = View.VISIBLE   // like the iPhone's
         say(R.string.offline_title, R.string.offline_text, button = true)
     }
 
@@ -66,6 +68,7 @@ internal class Cover(private val view: View, private val connectivity: Connectiv
     fun opened() {
         failed = false
         words.visibility = View.GONE
+        offline.visibility = View.GONE; logo.visibility = View.VISIBLE
     }
 
     private fun say(title: Int, text: Int, button: Boolean) {

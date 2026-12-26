@@ -42,13 +42,15 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/widget_text"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/inter"
+                    android:fontVariationSettings="'wght' 700"
+                    android:textSize="19.5sp" />
 
                 <Chronometer
                     android:id="@+id/pick_chrono"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter"
                     android:fontFeatureSettings="tnum"
                     android:textColor="@color/widget_text_2"
                     android:textSize="15sp" />
@@ -64,9 +66,10 @@
                 android:minHeight="48dp"
                 android:paddingHorizontal="22dp"
                 android:text="@string/stop"
-                android:textColor="@color/widget_text"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/inter"
+                android:fontVariationSettings="'wght' 600"
+                android:textColor="#0071E3"
+                android:textSize="14.5sp" />
         </LinearLayout>
 
         <ScrollView

@@ -101,15 +101,16 @@ class PickActivity : Activity() {
         contentDescription = getString(R.string.start_tile, t.name)
         setTextColor(textColorOn(color))
         setTextAppearanceCompat()
-        gravity = Gravity.CENTER
-        minHeight = dp(60)
-        setPadding(dp(6), dp(8), dp(6), dp(8))
+        gravity = Gravity.BOTTOM or Gravity.START   // like the tiles in the app
+        minHeight = dp(72)
+        setPadding(dp(10), dp(10), dp(6), dp(10))
         setOnClickListener { Taps.start(this@PickActivity, t.id); finish() }
     }
 
     private fun TextView.setTextAppearanceCompat() {
-        textSize = 14f
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        textSize = 14.5f
+        typeface = resources.getFont(R.font.inter)
+        fontVariationSettings = "'wght' 600"
         maxLines = 2
         ellipsize = android.text.TextUtils.TruncateAt.END
     }
