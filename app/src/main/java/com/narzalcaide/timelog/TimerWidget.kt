@@ -37,7 +37,7 @@ class TimerWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_timer)
             val snap = Store.load(context)
             val now = System.currentTimeMillis()
-            views.setOnClickPendingIntent(R.id.widget_root, Notifs.link(context, "timelog://open", 0))
+            views.setOnClickPendingIntent(R.id.widget_root, Notifs.open(context))
 
             val running = snap?.running
             if (running != null) {
@@ -69,7 +69,8 @@ class TimerWidget : AppWidgetProvider() {
                     views.setInt(bg, "setColorFilter", color)
                     views.setTextViewText(text, tile.name)
                     views.setTextColor(text, textColorOn(color))
-                    views.setOnClickPendingIntent(slot, Notifs.link(context, "timelog://tile/${tile.id}", 100 + i))
+                    views.setOnClickPendingIntent(slot, Notifs.tap(context, "timelog://tile/${tile.id}"))
+                    views.setContentDescription(slot, context.getString(R.string.start_tile, tile.name))
                 }
             }
             return views

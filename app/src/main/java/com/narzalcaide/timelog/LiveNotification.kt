@@ -46,13 +46,16 @@ object Notifs {
         if (nm.getNotificationChannel(CHANNEL_RUNNING_OLD) != null) nm.deleteNotificationChannel(CHANNEL_RUNNING_OLD)
     }
 
-    // Opens the app on a timelog:// link, which MainActivity passes on to the web app.
-    fun link(context: Context, uri: String, requestCode: Int): PendingIntent {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri), context, MainActivity::class.java)
+    fun open(context: Context): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        return PendingIntent.getActivity(
-            context, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    // timelog://stop or timelog://tile/<id>, without opening the app (TapReceiver).
+    fun tap(context: Context, uri: String): PendingIntent {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri), context, TapReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 }
 
@@ -76,12 +79,12 @@ object LiveNotification {
     private fun build(context: Context, running: Running): Notification {
         Notifs.ensureChannels(context)
         val color = parseColor(running.color)
-        val since = context.getString(R.string.since, java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(running.start)))
+        val since = since(context, running)
         val secondary = if (running.sub.isNullOrBlank()) since else "${running.sub} · $since"
 
         val stop = Notification.Action.Builder(
             Icon.createWithResource(context, R.drawable.ic_stop), context.getString(R.string.stop),
-            Notifs.link(context, "timelog://stop", 1),
+            Notifs.tap(context, "timelog://stop"),
         ).build()
 
         @Suppress("DEPRECATION")
@@ -94,10 +97,12 @@ object LiveNotification {
             .setUsesChronometer(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            // Never pops up over the screen (it would cover the widget that was just tapped). The channel stays high, so it's on top.
+            .setGroup("running").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
             .setColor(color)
             .setPriority(Notification.PRIORITY_MAX)   // older OEM sorting; channel importance rules on 8.0+
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setContentIntent(Notifs.link(context, "timelog://open", 0))
+            .setContentIntent(Notifs.open(context))
             .addAction(stop)
         if (Build.VERSION.SDK_INT >= 31) builder.setCategory(Notification.CATEGORY_STOPWATCH)
 

@@ -73,7 +73,7 @@ class AlertReceiver : BroadcastReceiver() {
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)
-            .setContentIntent(Notifs.link(context, "timelog://open", 2 + id))
+            .setContentIntent(Notifs.open(context))
             .build()
         context.getSystemService(NotificationManager::class.java).notify(id, n)
     }
@@ -83,9 +83,6 @@ class AlertReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
-        val snap = Store.load(context)
-        LiveNotification.sync(context, snap)
-        Alerts.schedule(context, snap)
-        TimerWidget.updateAll(context)
+        Show.all(context, Store.load(context))
     }
 }

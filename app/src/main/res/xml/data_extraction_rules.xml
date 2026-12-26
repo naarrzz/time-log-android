@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Logs made without an account (the page's local storage) are in the phone's own backup, so a new phone or a reinstall
+  still has them. Not in it: the sign-in and the account's data (IndexedDB), what the widget shows, and the tap token, which only this phone can read.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="phone.xml" />
+        <exclude domain="sharedpref" path="timelog.xml" />
+        <exclude domain="root" path="app_webview/Default/IndexedDB" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="phone.xml" />
+        <exclude domain="sharedpref" path="timelog.xml" />
+        <exclude domain="root" path="app_webview/Default/IndexedDB" />
+    </device-transfer>
+</data-extraction-rules>

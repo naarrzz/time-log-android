@@ -7,8 +7,8 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
 
-// What the web app reports (same JSON as the iOS shell). The web app stays the only thing that writes logs:
-// everything native just shows this.
+// What the web app reports (same JSON as the iOS shell). Everything native just shows this. The one thing the app saves by
+// itself is a start or stop made without opening it (Taps.kt).
 data class Tile(val id: String, val name: String, val color: String)
 
 data class Total(val id: String, val name: String, val color: String, val ms: Long)
@@ -40,12 +40,46 @@ data class Snapshot(
         return sum
     }
 
-    // Widget shortcuts: most used first, then the rest in tile order.
+    /**
+     * This, with a tap the page may not know about yet. Unchanged if a newer log is running already or the tap changes nothing.
+     * The tile that was running keeps the time it got, so today's total stays right.
+     */
+    fun with(tap: Tap): Snapshot {
+        val r = running
+        if (r != null && r.logStart >= tap.at) return this
+        val tile = if (tap.kind == Tap.START) tiles.firstOrNull { it.id == tap.tile } ?: return this else null
+        if (r?.id == tile?.id) return this
+        val sameDay = day == dayKey(tap.at)
+        var totals = if (sameDay) today else emptyList()
+        if (r != null) {
+            val ms = (tap.at - maxOf(r.logStart, midnight(tap.at))).coerceAtLeast(0) + (totals.firstOrNull { it.id == r.id }?.ms ?: 0)
+            totals = totals.filter { it.id != r.id } + Total(r.id, r.name, r.color, ms)
+        }
+        return copy(
+            running = tile?.let { Running(it.id, it.name, it.color, tap.at, tap.at, null) },
+            today = totals,
+            gaps = if (sameDay) gaps else 0,
+            day = dayKey(tap.at),
+            top = listOfNotNull(r?.id) + top.filter { it != r?.id && it != tile?.id },   // you often go back to what you were doing
+        )
+    }
+
+    // Shortcuts: what you'd most likely start next, then the rest in tile order. Never the one that's running.
     fun shortcuts(limit: Int = 4): List<Tile> {
         val byId = tiles.associateBy { it.id }
         val ordered = top.mapNotNull { byId[it] } + tiles.filter { it.id !in top }
-        return ordered.distinctBy { it.id }.take(limit)
+        return ordered.distinctBy { it.id }.filter { it.id != running?.id }.take(limit)
     }
+
+    fun toJson(): String = JSONObject()
+        .put("running", running?.let {
+            JSONObject().put("id", it.id).put("name", it.name).put("color", it.color).put("start", it.start)
+                .put("logStart", it.logStart).put("sub", it.sub ?: JSONObject.NULL)
+        } ?: JSONObject.NULL)
+        .put("tiles", JSONArray(tiles.map { JSONObject().put("id", it.id).put("name", it.name).put("color", it.color) }))
+        .put("top", JSONArray(top))
+        .put("today", JSONArray(today.map { JSONObject().put("id", it.id).put("name", it.name).put("color", it.color).put("ms", it.ms) }))
+        .put("gaps", gaps).put("day", day).toString()
 
     companion object {
         // Returns null for anything that isn't a state snapshot, like the {ui:{...}} messages.
@@ -126,8 +160,8 @@ object Store {
     private const val PREFS = "timelog"
     private const val KEY = "snapshot"
 
-    fun save(context: Context, text: String) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, text).apply()
+    fun save(context: Context, snap: Snapshot) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, snap.toJson()).apply()
     }
 
     fun load(context: Context): Snapshot? =
