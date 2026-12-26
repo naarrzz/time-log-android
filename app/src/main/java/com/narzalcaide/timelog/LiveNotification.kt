@@ -52,6 +52,10 @@ object Notifs {
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
+    fun stop(context: Context): Notification.Action = Notification.Action.Builder(
+        Icon.createWithResource(context, R.drawable.ic_stop), context.getString(R.string.stop), tap(context, "timelog://stop"),
+    ).build()
+
     // timelog://stop or timelog://tile/<id>, without opening the app (TapReceiver).
     fun tap(context: Context, uri: String): PendingIntent {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri), context, TapReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
@@ -72,6 +76,7 @@ object LiveNotification {
     fun sync(context: Context, snap: Snapshot?) {
         val nm = context.getSystemService(NotificationManager::class.java)
         val running = snap?.running
+        if (running?.let { System.currentTimeMillis() - it.start > Alerts.LONG_AFTER_MS } != true) nm.cancel(Notifs.ID_LONG)   // stopped or switched
         if (running == null) nm.cancel(Notifs.ID_RUNNING)
         else if (Notifs.canPost(context)) nm.notify(Notifs.ID_RUNNING, build(context, running))
     }
@@ -81,11 +86,6 @@ object LiveNotification {
         val color = parseColor(running.color)
         val since = since(context, running)
         val secondary = if (running.sub.isNullOrBlank()) since else "${running.sub} · $since"
-
-        val stop = Notification.Action.Builder(
-            Icon.createWithResource(context, R.drawable.ic_stop), context.getString(R.string.stop),
-            Notifs.tap(context, "timelog://stop"),
-        ).build()
 
         @Suppress("DEPRECATION")
         val builder = Notification.Builder(context, Notifs.CHANNEL_RUNNING)
@@ -103,7 +103,7 @@ object LiveNotification {
             .setPriority(Notification.PRIORITY_MAX)   // older OEM sorting; channel importance rules on 8.0+
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(Notifs.open(context))
-            .addAction(stop)
+            .addAction(Notifs.stop(context))
         if (Build.VERSION.SDK_INT >= 31) builder.setCategory(Notification.CATEGORY_STOPWATCH)
 
         // Android 16: a Live Update (pinned on top, on the lock screen, and a chip with the timer in the status bar).
