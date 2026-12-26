@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false   // the page has its own blur there
         setContentView(R.layout.activity_main)
 
         root = findViewById(R.id.root)

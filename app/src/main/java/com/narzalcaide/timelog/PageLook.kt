@@ -57,7 +57,7 @@ internal class PageLook(private val root: View, private val web: WebView) {
         val bottom = if (keyboard > 0) 0f else bars.bottom / d
         web.evaluateJavascript(
             "(s => { s.setProperty('--safe-top', '${bars.top / d}px'); s.setProperty('--safe-bottom', '${bottom}px'); " +
-                "s.setProperty('--bar-bottom', '${tabBarBottom(bottom)}px'); })(document.documentElement.style)", null,
+                "s.setProperty('--bar-bottom', '${tabBarBottom(bottom)}px'); s.setProperty('--buttons', '${if (bottom > GESTURES) bottom else 0f}px'); })(document.documentElement.style)", null,
         )
     }
 
@@ -85,8 +85,11 @@ internal class PageLook(private val root: View, private val web: WebView) {
     }
 
     companion object {
+        /** With gestures the navigation bar is this tall at most; with three buttons it's 48. */
+        private const val GESTURES = 32f
+
         /** On the iPhone the tab bar is 21 from the bottom, over the home line. Over Android's three buttons it can't be. */
-        fun tabBarBottom(navigationBar: Float) = if (navigationBar <= 32f) 21f else navigationBar + 8f
+        fun tabBarBottom(navigationBar: Float) = if (navigationBar <= GESTURES) 21f else navigationBar + 8f
 
         fun menuId(link: String?): Int? = link?.substringAfter("#m-", "")?.toIntOrNull()?.takeIf { link.startsWith(BuildConfig.SITE + "/") }
     }

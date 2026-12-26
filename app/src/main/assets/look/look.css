@@ -19,11 +19,16 @@ header.top h1 { font-variation-settings: "opsz" 32; letter-spacing: -.011em; }
 /* Nothing selects like text on a web page, except in fields. */
 body { -webkit-user-select: none; user-select: none; }
 input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; }
+input:focus, textarea:focus { outline: none; }
 
 /* What scrolls up behind the clock and battery blurs away. */
 body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--safe-top, 0px) + 10px); z-index: 9; pointer-events: none;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent), transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
   -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); }
+
+/* The same behind Android's three buttons, on phones that have them. */
+body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: var(--buttons, 0px); z-index: 9; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 70%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
 /* The tab bar: as wide as the screen, 21 from its edges, 62 tall. */
 @media not all and (min-width: 740px) and (orientation: landscape) {
