@@ -214,6 +214,7 @@ class MainActivity : ComponentActivity() {
                 look.tell()
                 if (!AddressMove.isEmptyPage(web.url)) opening.here()
             }
+            msg.has("googleSignIn") -> if (BuildConfig.GOOGLE) GoogleSignIn.start(this) { if (!isDestroyed) web.evaluateJavascript(it, null) }
             msg.has("look") -> look.page(msg.optBoolean("look"))
             msg.has("lang") -> english = msg.optString("lang") == "en"
             msg.has("haptic") -> look.haptic(msg.optString("haptic"))
@@ -258,7 +259,7 @@ class MainActivity : ComponentActivity() {
             WebViewCompat.addWebMessageListener(web, "TimeLogAndroid", origins) { _, message, _, mainFrame, _ ->
                 if (mainFrame && !isDestroyed) message.data?.let(::receive)
             }
-            WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true; TimeLogAndroid.postMessage('{\"here\":true}');", origins)
+            WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true; window.timeLogNativeGoogle = ${BuildConfig.GOOGLE}; TimeLogAndroid.postMessage('{\"here\":true}');", origins)
             look.add(origins)
         } else web.addJavascriptInterface(OldBridge(), "TimeLogAndroid")   // a very old WebView: no saving taps by itself
     }

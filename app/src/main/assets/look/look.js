@@ -54,6 +54,12 @@
   var lang = function () { post({ lang: document.documentElement.lang === "en" ? "en" : "fil" }); };   // for "Sure" and "Wag na"
   new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
+  // Continue with Google goes to the app. The page up to 0.9.3 only knew how to ask the iPhone's.
+  document.addEventListener("click", function (e) {
+    if (!window.timeLogNativeGoogle || !e.target.closest || !e.target.closest("#login-google")) return;
+    e.preventDefault(); e.stopImmediatePropagation(); post({ googleSignIn: true });
+  }, true);
+
   // ---------- long press ----------
   var open = null, rowOf = function (id) { return document.querySelector('a[href="#m-' + (+id) + '"]'); };
   function close(now) {

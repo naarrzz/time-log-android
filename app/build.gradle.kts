@@ -40,6 +40,7 @@ android {
         create("site") {
             dimension = "store"
             signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "GOOGLE", "true")
         }
         create("play") {
             dimension = "store"
@@ -48,6 +49,8 @@ android {
             // without an account moves their logs over.
             applicationId = "com.narzangelo.timelog"
             signingConfig = signingConfigs.findByName("upload")
+            // Continue with Google: on once this app ID has its own OAuth client, made with the key Play signs with (GoogleSignIn.kt).
+            buildConfigField("boolean", "GOOGLE", "false")
         }
     }
 
@@ -88,6 +91,11 @@ dependencies {
     implementation("androidx.activity:activity:1.11.0")
     implementation("androidx.core:core:1.17.0")
     implementation("androidx.webkit:webkit:1.14.0")
+    // Continue with Google
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0") // Android 13 and older
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    constraints { implementation("androidx.fragment:fragment:1.8.9") { because("Google's library asks for 1.0, which breaks the file and permission dialogs") } }
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517") // Android's own JSON classes are empty in unit tests
 }

@@ -43,6 +43,8 @@ The page writes the logs, with one exception: a **tap** made without opening the
 3. With no internet, Android runs `SendTapsJob` once it's back. Sending twice is safe.
 4. When the app opens, the page gets what's left through `timeLogAction('queue', taps)` and answers `{queueDone: [times]}`. Without an account this is how every tap gets in.
 
+`{googleSignIn: true}` opens Android's account picker (`GoogleSignIn.kt`), since Google doesn't allow its sign-in inside a WebView. The page gets the ID token through `timeLogGoogle(token, error)`.
+
 Other messages: `{ui: {bg, scheme}}` colors the bars, `{haptic}` is a small vibration, `{saveFile}` is the backup file. The app calls `timeLogBack()` for the Back button.
 
 The site has two addresses, and on some networks one of them never answers. `Opening.kt` and `Relay.kt` get past that; `Cover.kt` shows the logo, or "Walang internet", meanwhile.
