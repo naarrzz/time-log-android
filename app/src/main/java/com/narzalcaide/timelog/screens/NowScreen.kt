@@ -113,11 +113,11 @@ private fun NowTile(u: Shell, x: Tile, t: Words, modifier: Modifier) {
     TileButton(x.cat, x.dur, x.run, modifier, menu = u.menu, held = {
         val live = u.page.now?.live
         listOfNotNull(
-            if (x.run) MenuItem(t["stopMenu", "Stop"], Ic.StopCircle, true) { u.page.stop() } else MenuItem(t["start", "Simulan", "Start"], Ic.Play) { u.page.tap(id) },
+            if (x.run) MenuItem(t["stopMenu", "Stop"], Ic.StopCircle, true) { u.page.stop() } else MenuItem(t["start", "Simulan", "Start"], Ic.Play) { u.page.tap(id, on = true) },
             if (live == null || live.cat.id == id) null else MenuItem(if (live.kas.any { it.cat.id == id }) t["kasEnd", "Tapusin ang Kasabay", "End multitask"] else t["kasabayOn", "Kasabay", "Multitask"], Ic.Squares) { u.page.go("kas", "cat" to id) },
             MenuItem(t["earlier", "I-log ng mas maaga", "Log it earlier"], Ic.Earlier) { u.page.open(Sheet.Add(u.page.day, id)) },
         )
-    }) { u.page.tap(id) }
+    }) { u.page.tap(id, on = !x.run) }
 }
 
 @Composable
@@ -291,7 +291,7 @@ private fun LogLine(u: Shell, x: LogRow, day: String, t: Words, open: OpenRow, r
                 val change = MenuItem(t["editLog", "I-edit", "Edit"], Ic.Pencil) { edit() }
                 Held(
                     if (x.live) listOf(change, MenuItem(t["stopMenu", "Stop"], Ic.StopCircle, true) { page.stop() })
-                    else listOfNotNull(change, if (x.canAgain) MenuItem(t["again", "Simulan ulit", "Start again"], Ic.Play) { page.tap(x.cat.id) } else null, MenuItem(t["del", "Burahin", "Delete"], Ic.Trash, true) { page.delete(day, id) }),
+                    else listOfNotNull(change, if (x.canAgain) MenuItem(t["again", "Simulan ulit", "Start again"], Ic.Play) { page.tap(x.cat.id, on = true) } else null, MenuItem(t["del", "Burahin", "Delete"], Ic.Trash, true) { page.delete(day, id) }),
                     16.dp, true,
                 ) { LogFace(x, t) }
             }, onTap = edit)) { LogFace(x, t) }

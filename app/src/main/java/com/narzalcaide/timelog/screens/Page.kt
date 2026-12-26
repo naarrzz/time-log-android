@@ -313,13 +313,15 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     /** One of the page's own screens (Settings). Privacy is a page of its own: opened from here, Back comes back from it; opened by a script, the WebView skips it. */
     fun openOwn(id: String) = if (id == "privacy") web.loadUrl("${BuildConfig.SITE}/privacy.html?lang=${if (en) "en" else "fil"}") else go("web", "v" to id)
 
-    /** Start, or stop the one running. The tile changes before the page has answered. */
-    fun tap(cat: String) {
+    /**
+     * A tap on a tile starts it, or stops it when it's the one running. The tile changes before the page has answered. [on] says which
+     * was meant, from what was on screen, so a tile already started on another device isn't stopped by someone who meant to start it.
+     */
+    fun tap(cat: String, on: Boolean) {
         val at = System.currentTimeMillis()
         day = null
-        val stops = now?.live?.cat?.id == cat
-        now = now?.tapped(cat, at, "Busy since ${clockOf(at)}")
-        if (stops) go("stop") else go("start", "cat" to cat)
+        now = if (on) now?.tapped(cat, at, "Busy since ${clockOf(at)}") else now?.stopped()
+        go("start", "cat" to cat, "on" to on)
     }
 
     fun stop() { now = now?.stopped(); go("stop") }

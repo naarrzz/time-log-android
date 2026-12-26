@@ -65,9 +65,8 @@ class ModelsTest {
         val m = nowModel(json("now"), false)!!
         val gym = m.tapped("gym", 5_000, "Busy since 1:00 PM")
         assertEquals("gym", gym.live!!.cat.id); assertEquals(5_000, gym.live!!.start); assertEquals(listOf("gym"), gym.tiles.filter { it.run }.map { it.cat.id })
-        val off = m.tapped("side", 5_000, "")   // the running one stops
-        assertNull(off.live); assertTrue(off.tiles.none { it.run })
-        assertNull(m.stopped().live)
+        assertEquals(m, m.tapped("side", 5_000, ""))   // already running: "Simulan ulit" changes nothing
+        assertNull(m.stopped().live); assertTrue(m.stopped().tiles.none { it.run })
         assertEquals(m, m.tapped("nope", 1, ""))
     }
 

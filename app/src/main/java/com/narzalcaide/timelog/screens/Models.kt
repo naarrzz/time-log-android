@@ -197,13 +197,13 @@ internal fun nowModel(o: JSONObject, en: Boolean): NowModel? {
     return NowModel(o.text("date"), o.obj("live")?.let(::live), idle?.text("label").orEmpty(), idle?.text("title").orEmpty(), o.list("tiles", read = ::tile), day(d), Words.of(o.obj("t"), en))
 }
 
-/** Shows a tap at once: the tile runs from now, until the page's own answer comes. */
+/** Shows a start at once: the tile runs from now, until the page's own answer comes. One that already runs stays as it is. */
 internal fun NowModel.tapped(id: String, at: Long, label: String): NowModel {
     val tile = tiles.firstOrNull { it.cat.id == id } ?: return this
-    val stops = live?.cat?.id == id
+    if (live?.cat?.id == id) return this
     return copy(
-        live = if (stops) null else Live(tile.cat, label, at, at, null, "", emptyList(), emptyList(), emptyList(), emptyList(), ""),
-        tiles = tiles.map { it.copy(run = !stops && it.cat.id == id) },
+        live = Live(tile.cat, label, at, at, null, "", emptyList(), emptyList(), emptyList(), emptyList(), ""),
+        tiles = tiles.map { it.copy(run = it.cat.id == id) },
     )
 }
 internal fun NowModel.stopped(): NowModel = copy(live = null, tiles = tiles.map { if (it.run) it.copy(run = false) else it })
