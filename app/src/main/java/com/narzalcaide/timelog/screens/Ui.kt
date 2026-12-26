@@ -44,6 +44,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -232,25 +234,32 @@ private fun fitName(m: TextMeasurer, name: String, size: Float, room: Float): Fl
     return s
 }
 
+/** How wide a tile in this grid is, for its name to fit. */
+private val LocalTile = compositionLocalOf { 114.dp }
+
 /** Tiles three in a row, as tall as the tallest in their row. */
 @Composable
-internal fun <X> Grid(items: List<X>, modifier: Modifier = Modifier, gap: Dp = 8.dp, cell: @Composable (X, Modifier) -> Unit) = Column(modifier, Arrangement.spacedBy(gap)) {
-    items.chunked(3).forEach { row ->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(gap)) {
-            row.forEach { cell(it, Modifier.weight(1f).fillMaxHeight()) }
-            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+internal fun <X> Grid(items: List<X>, modifier: Modifier = Modifier, gap: Dp = 8.dp, cell: @Composable (X, Modifier) -> Unit) = BoxWithConstraints(modifier) {
+    CompositionLocalProvider(LocalTile provides (maxWidth - gap * 2) / 3) {
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            items.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(gap)) {
+                    row.forEach { cell(it, Modifier.weight(1f).fillMaxHeight()) }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }
 
 /** An activity where it's big: a solid tile of its color, its name at the bottom left and today's time at the top right. */
 @Composable
-internal fun TileFace(cat: Cat, dur: String, modifier: Modifier = Modifier, tall: Dp = 70.dp, radius: Dp = 15.dp, middle: Boolean = false) {
-    BoxWithConstraints(modifier.clip(RoundedCornerShape(radius)).background(cat.tile).heightIn(min = tall).padding(10.dp)) {
-        val m = rememberTextMeasurer(4)
-        val room = with(LocalDensity.current) { maxWidth.toPx() }
-        val name = remember(cat.name) { cat.name.replace("/", "/\u200b") }
-        val size = remember(name, room) { fitName(m, name, 14f, room) }
+internal fun TileFace(cat: Cat, dur: String, width: Dp, modifier: Modifier = Modifier, tall: Dp = 70.dp, radius: Dp = 15.dp, middle: Boolean = false) {
+    val m = rememberTextMeasurer(4)
+    val room = with(LocalDensity.current) { (width - 20.dp).toPx() }
+    val name = remember(cat.name) { cat.name.replace("/", "/\u200b") }
+    val size = remember(name, room) { fitName(m, name, 14f, room) }
+    Box(modifier.clip(RoundedCornerShape(radius)).background(cat.tile).heightIn(min = tall).padding(10.dp)) {
         if (dur.isNotEmpty()) T(dur, 12f, 500, cat.on.copy(alpha = .85f), Modifier.align(Alignment.TopEnd), spacing = .016f, line = 1.15f, digits = true, lines = 1, wrap = false)
         BasicText(name, Modifier.align(if (middle) Alignment.CenterStart else Alignment.BottomStart).padding(top = if (dur.isEmpty()) 0.dp else 17.dp), type(size, 600, cat.on, spacing = -.006f, line = 1.15f), overflow = TextOverflow.Ellipsis, maxLines = 3)
     }
@@ -260,6 +269,7 @@ internal fun TileFace(cat: Cat, dur: String, modifier: Modifier = Modifier, tall
 @Composable
 internal fun TileButton(cat: Cat, dur: String, run: Boolean, modifier: Modifier = Modifier, tall: Dp = 70.dp, radius: Dp = 15.dp, middle: Boolean = false, menu: MenuHost? = null, held: (() -> List<MenuItem>)? = null, onTap: () -> Unit) {
     val c = LocalLook.current
+    val width = LocalTile.current
     val scope = rememberCoroutineScope()
     var down by remember { mutableStateOf(false) }
     val wave = remember { Animatable(1f) }
@@ -272,10 +282,10 @@ internal fun TileButton(cat: Cat, dur: String, run: Boolean, modifier: Modifier 
     }.then(if (run) Modifier.dropShadow(RoundedCornerShape(radius), Shadow(16.dp, cat.tile, (-6).dp, DpOffset(0.dp, 8.dp))) else Modifier).drawBehind {
         val k = on.value
         if (k > .01f) { val out = 3.25.dp.toPx(); drawRoundRect(c.ink.copy(alpha = k.coerceIn(0f, 1f)), Offset(-out, -out), Size(size.width + 2 * out, size.height + 2 * out), CornerRadius(radius.toPx() + out), Stroke(2.5.dp.toPx())) }
-    }.holdable(menu, if (held == null) null else ({ Held(held(), radius, false) { TileFace(cat, dur, Modifier.fillMaxWidth().fillMaxHeight(), tall, radius, middle) } }),
+    }.holdable(menu, if (held == null) null else ({ Held(held(), radius, false) { TileFace(cat, dur, width, Modifier.fillMaxWidth().fillMaxHeight(), tall, radius, middle) } }),
         label = listOf(cat.name, dur).filter(String::isNotEmpty).joinToString(", "),
         pressed = { at -> down = at != null; if (at != null) { from = at; scope.launch { wave.snapTo(0f); wave.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) } } }, onTap = onTap).semantics { selected = run }) {
-        TileFace(cat, dur, Modifier.fillMaxWidth().fillMaxHeight(), tall, radius, middle)
+        TileFace(cat, dur, width, Modifier.fillMaxWidth().fillMaxHeight(), tall, radius, middle)
         Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(radius))) { val w = wave.value; if (w < 1f) drawCircle(cat.on, size.maxDimension * 1.1f * w, from, alpha = .22f * (1f - w)) }
     }
 }

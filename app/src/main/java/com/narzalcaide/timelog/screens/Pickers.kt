@@ -80,9 +80,13 @@ import kotlin.math.sin
 internal sealed class Pick(val anchor: Rect, val label: String) {
     /** [sure]: only the check sets it, with the label over the wheels; it says what's wrong, or null once it's done. [left]: closed without that. */
     class Time(anchor: Rect, label: String, val minute: Int, val sure: (suspend (Int) -> String?)? = null, val left: () -> Unit = {}, val set: (Int) -> Unit = {}) : Pick(anchor, label)
+    /** A short list that drops down from its button. */
+    class Menu(anchor: Rect, label: String, val rows: List<MenuRow>) : Pick(anchor, label)
     class Date(anchor: Rect, label: String, val day: String, val min: String, val max: String, val set: (String) -> Unit) : Pick(anchor, label)
     class Paint(anchor: Rect, label: String, val color: String, val colors: List<String>, val set: (String) -> Unit) : Pick(anchor, label)
 }
+
+internal class MenuRow(val text: String, val value: String, val on: Boolean, val act: () -> Unit)
 
 @Stable
 internal class PickHost {
@@ -101,27 +105,28 @@ internal fun PickOver(host: PickHost, reset: String, done: String) {
     LaunchedEffect(p, host.closing) { if (!host.closing) show.animateTo(1f, spring(.75f, 420f, .001f)) else { show.animateTo(0f, Motion.gone()); host.gone() } }
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(p) { awaitEachGesture { awaitFirstDown().consume(); if (waitForUpOrCancellation() != null) host.close() } }) {
         val d = LocalDensity.current
-        val wide = minOf(352.dp, maxWidth - 32.dp)
-        val tall = when (p) { is Pick.Time -> if (p.sure != null) 348.dp else 298.dp; is Pick.Date -> 414.dp; is Pick.Paint -> 364.dp }
+        val wide = if (p is Pick.Menu) 220.dp else minOf(352.dp, maxWidth - 32.dp)
+        val tall = when (p) { is Pick.Time -> if (p.sure != null) 348.dp else 298.dp; is Pick.Date -> 414.dp; is Pick.Menu -> 44.dp * p.rows.size + 12.dp; is Pick.Paint -> 364.dp }
         val top: Dp; val left: Dp; val under: Boolean
         with(d) {
             val hi = e.top + 8.dp; val low = maxHeight - e.bottom - 12.dp; val gap = 10.dp
             val b = p.anchor.bottom.toDp(); val a = p.anchor.top.toDp()
             top = if (b + gap + tall <= low) b + gap else if (a - gap - tall >= hi) a - gap - tall else maxOf(hi, low - tall)
             under = top >= a
-            left = (p.anchor.center.x.toDp() - wide / 2).coerceIn(16.dp, maxOf(16.dp, maxWidth - wide - 16.dp))
+            left = (if (p is Pick.Menu) p.anchor.right.toDp() - wide else p.anchor.center.x.toDp() - wide / 2).coerceIn(16.dp, maxOf(16.dp, maxWidth - wide - 16.dp))
         }
         Box(Modifier.offset(left, top).size(wide, tall).graphicsLayer {
-            transformOrigin = TransformOrigin(.5f, if (under) 0f else 1f)
+            transformOrigin = TransformOrigin(if (p is Pick.Menu) .85f else .5f, if (under) 0f else 1f)
             val k = if (host.closing) .9f + .1f * show.value else .4f + .6f * show.value
             scaleX = k; scaleY = k; alpha = (show.value * 1.7f).coerceIn(0f, 1f)
         }.semantics { contentDescription = p.label }) {
-            val shape = RoundedCornerShape(34.dp)
+            val shape = RoundedCornerShape(if (p is Pick.Menu) 18.dp else 34.dp)
             ShadowOf(shape, 40.dp, 12.dp, Color.Black.copy(alpha = .24f))
             // It mostly opens over a sheet, which the glass can't see through, so it's solid everywhere.
             Box(Modifier.fillMaxSize().background(c.surface, shape).border(.5.dp, c.edge, shape).pointerInput(p) { awaitEachGesture { awaitFirstDown().consume() } }) {
                 when (p) {
                     is Pick.Time -> TimeWheels(p, reset, done) { host.close(true) }
+                    is Pick.Menu -> Rows(p) { host.close() }
                     is Pick.Date -> Days(p, reset, done) { host.close() }
                     is Pick.Paint -> Colors(p, reset, done) { host.close() }
                 }
@@ -136,6 +141,19 @@ private fun BoxScope.Foot(reset: String, done: String, undo: () -> Unit, ok: () 
     Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp), Arrangement.SpaceBetween) {
         Box(Modifier.press(RoundedCornerShape(24.dp), onClick = undo).background(c.fill).height(48.dp).padding(horizontal = 17.dp), Alignment.Center) { T(reset, 17f, lines = 1) }
         Box(Modifier.press(CircleShape, onClick = ok).semantics { contentDescription = done }.background(c.btn).size(48.dp), Alignment.Center) { Icon(Ic.Check, 26f, c.btnInk) }
+    }
+}
+
+@Composable
+private fun Rows(p: Pick.Menu, close: () -> Unit) {
+    val c = LocalLook.current
+    Column(Modifier.padding(6.dp)) {
+        p.rows.forEach { r ->
+            Row(Modifier.press(RoundedCornerShape(12.dp), 1f) { close(); r.act() }.background(if (r.on) c.fill else Color.Transparent).fillMaxWidth().height(44.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                T(r.text, 15f, 500, modifier = Modifier.weight(1f), lines = 1)
+                T(r.value, 15f, 600, c.soft, digits = true, lines = 1)
+            }
+        }
     }
 }
 

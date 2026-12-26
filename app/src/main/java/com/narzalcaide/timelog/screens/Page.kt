@@ -93,16 +93,20 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     val ready get() = api >= NEEDS && !broken && app != null && now != null
     /** These screens may cover the page. */
     val shows get() = ready && own == null
-    var onReady: (() -> Unit)? = null
+    /** The page shows, and that's settled: something of its own is open, it has no screens for the app, or they can't be read. */
+    val pageOnly get() = broken || checked && api < NEEDS || own != null && own != "opening"
+    /** Nothing has been shown since the page loaded, so the first screen is just there instead of fading in. */
+    var first = true
 
     // ---------- messages ----------
     fun started() {   // the page is loading (again)
-        api = 0; own = "opening"; broken = false; asked = false; toast = null
+        api = 0; own = "opening"; broken = false; asked = false; checked = false; first = true; toast = null; tab = "now"; day = null; sent = null
         sheets.clear()
         loaders.forEach { it.stop() }
     }
 
     private var asked = false
+    private var checked by mutableStateOf(false)
 
     /** Its scripts are up. Without timeLogNativeApi, that was all: the page shows as it always did. */
     fun check() {
@@ -110,6 +114,7 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
         asked = true
         scope.launch {
             val v = eval("window.timeLogNativeScreens && window.timeLogNativeApi || 0")?.toDoubleOrNull()?.toInt() ?: 0
+            checked = true
             if (v == api) return@launch
             api = v
             if (api >= NEEDS) { appLoader.load(); nowLoader.load() }
@@ -131,7 +136,7 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
 
     fun changed() { if (api >= NEEDS) refresh() }
 
-    fun toast(o: JSONObject?) { toast = o?.let(::toast)?.takeIf { !it.picks } }
+    fun toast(o: JSONObject?) { toast = o?.let(::toastModel)?.takeIf { !it.picks } }
 
     // ---------- models ----------
     private sealed interface Got { data class Model(val o: JSONObject) : Got; data object Nothing : Got; data class Failed(val why: String) : Got }
@@ -170,7 +175,7 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
                     if (got is Got.Model) {
                         val x = withContext(Dispatchers.Default) { runCatching { read(got.o, en) }.getOrNull() }
                         if (mine != run) return@launch
-                        if (x != null) { set(x); if (view == "now" || view == "app") seen() } else fail("$view: can't be read")
+                        if (x != null) { set(x) } else fail("$view: can't be read")
                     } else if (got is Got.Failed) fail("$view: ${got.why}")
                     else if (own == null && !have()) { delay(250); again = true }   // the page is still starting
                 } while (again && mine == run)
@@ -182,10 +187,7 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     private fun fail(why: String) {
         if (BuildConfig.DEBUG) Log.w("TimeLog", "screens off, $why")
         broken = true; sheets.clear()
-        seen()
     }
-
-    private fun seen() { if (ready || broken) onReady?.let { onReady = null; it() } }
 
     private val appLoader = Loader("app", ::JSONObject, { o, _ -> appModel(o) }, { app != null }) { app = it; if (theme == it.theme) theme = null }
     private val nowLoader = Loader("now", { args("day" to day) }, ::nowModel, { now != null }) { now = it; if (deleting == 0) gone.clear() }
@@ -278,6 +280,9 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
             loaderOf(tab).load(); appLoader.load()
         }
     }
+
+    /** Something was saved from a sheet: the screen under it shows it at once. */
+    fun reload() { loaderOf(tab).load(); appLoader.load() }
 
     private var said = 0
     fun say(text: String) {

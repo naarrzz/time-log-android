@@ -23,6 +23,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -36,6 +37,8 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.IOException
 import kotlin.concurrent.thread
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -52,6 +55,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var opening: Opening
     private lateinit var root: View
     private lateinit var look: PageLook
+    private lateinit var native: NativeScreens
     private var pageReady = false
     private var toSave: String? = null
     /** The look picked in Settings. Null: it follows the phone. */
@@ -103,10 +107,14 @@ class MainActivity : ComponentActivity() {
         cover = Cover(findViewById(R.id.cover), getSystemService(ConnectivityManager::class.java)) { load() }
         opening = Opening(web, cover, known = Store.load(this) != null)
         look = PageLook(root, web)
+        native = NativeScreens(this, root as FrameLayout, web) { question, en -> sure(question, en) }
+        native.onCover = { look.covered = native.covers }
+        native.fastest()
         paint(getColor(R.color.page))
         // The page never hears of these from Android itself: newer WebViews tell it and older ones don't (PageLook does).
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             look.insets(insets)
+            native.insets(insets)
             WindowInsetsCompat.CONSUMED
         }
 
@@ -127,6 +135,11 @@ class MainActivity : ComponentActivity() {
     private fun load() {
         pageReady = false
         if (!BuildConfig.DEBUG && move.needed()) move.start(web) else opening.start(START_URL)
+    }
+
+    /** A question from the page, for the app's own screens. */
+    private suspend fun sure(question: String, en: Boolean): Boolean = suspendCancellableCoroutine { c ->
+        if (isFinishing) c.resume(false) else Ask.show(this, question, pageColor ?: getColor(R.color.page), en, cancel = true) { if (c.isActive) c.resume(it) }
     }
 
     /** The page's own background goes behind the status and navigation bars too, with icons that show on it. */
@@ -197,6 +210,7 @@ class MainActivity : ComponentActivity() {
     /** Messages from the page, same as the iPhone app gets. Main thread. */
     private fun receive(text: String) {
         val msg = try { JSONObject(text) } catch (_: JSONException) { return }
+        if (native.receive(msg)) return
         when {
             msg.has("phoneToken") -> {
                 val token = msg.optString("phoneToken")
@@ -224,12 +238,10 @@ class MainActivity : ComponentActivity() {
                     ?: when (ui.optString("scheme")) { "light" -> 0xFFF7F5EB.toInt(); "dark" -> 0xFF0F1413.toInt(); else -> null }
                 paint(pageColor ?: getColor(R.color.page))
             }
-            msg.has("saveFile") -> {
-                toSave = msg.optString("saveFile")
-                try { saveFile.launch("time-log-backup-${dayKey(System.currentTimeMillis())}.json") } catch (_: ActivityNotFoundException) { toSave = null }
-            }
+            msg.has("saveFile") -> keep(msg.optString("saveFile"), "time-log-backup-${dayKey(System.currentTimeMillis())}.json")
+            msg.has("backup") -> msg.optJSONObject("backup")?.let { keep(it.optString("text"), it.optString("name").ifEmpty { "time-log-backup.json" }) }
             else -> Snapshot.parse(text)?.let { page ->
-                cover.leave()
+                native.whenUp { cover.leave() }
                 // The page can still be on what it had saved, so taps it hasn't taken in yet count on top of it.
                 val snap = TapQueue.load(this).fold(page) { s, tap -> s.with(tap) }
                 Store.save(this, snap)
@@ -237,6 +249,12 @@ class MainActivity : ComponentActivity() {
                 if (page.tiles.isNotEmpty()) askForNotificationsOnce()   // not on the login screen
             }
         }
+    }
+
+    /** Asks where to save the backup. */
+    private fun keep(text: String, name: String) {
+        toSave = text
+        try { saveFile.launch(name) } catch (_: ActivityNotFoundException) { toSave = null }
     }
 
     private fun askForNotificationsOnce() {
@@ -259,7 +277,7 @@ class MainActivity : ComponentActivity() {
             WebViewCompat.addWebMessageListener(web, "TimeLogAndroid", origins) { _, message, _, mainFrame, _ ->
                 if (mainFrame && !isDestroyed) message.data?.let(::receive)
             }
-            WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true; window.timeLogNativeGoogle = ${BuildConfig.GOOGLE}; TimeLogAndroid.postMessage('{\"here\":true}');", origins)
+            WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true; window.timeLogNativeScreens = true; window.timeLogNativeGoogle = ${BuildConfig.GOOGLE}; TimeLogAndroid.postMessage('{\"here\":true}');", origins)
             look.add(origins)
         } else web.addJavascriptInterface(OldBridge(), "TimeLogAndroid")   // a very old WebView: no saving taps by itself
     }
@@ -286,6 +304,7 @@ class MainActivity : ComponentActivity() {
 
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
             pageReady = false
+            native.started()
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
@@ -297,6 +316,7 @@ class MainActivity : ComponentActivity() {
             if (cover.failed) return   // Android's own error page
             opening.here()   // for a very old WebView, which has no first script from the app
             pageReady = true
+            native.check()
             cover.leaveSoon()
             queued.forEach { view.evaluateJavascript(it, null) }
             queued.clear()

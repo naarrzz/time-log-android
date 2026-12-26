@@ -84,9 +84,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** What the phone's bars cover at the top and the bottom, and where the tab bar sits (PageLook.tabBarBottom). */
+/** What the phone's bars cover at the top and the bottom, where the tab bar sits (PageLook.tabBarBottom), and the room at the sides. */
 @Stable
-internal data class Edges(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val bar: Dp = 21.dp) {
+internal data class Edges(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val bar: Dp = 21.dp, val side: Dp = 16.dp) {
     /** Room at the end of a screen, so its last card clears the tab bar. */
     val end get() = bar + 86.dp
     val buttons get() = if (bottom > 32.dp) bottom else 0.dp

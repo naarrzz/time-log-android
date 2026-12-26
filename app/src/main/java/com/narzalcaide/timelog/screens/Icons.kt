@@ -40,6 +40,7 @@ internal enum class Ic(vararg val inks: Ink) {
     StopCircle(Ink("M12 3.1a8.9 8.9 0 1 0 0 17.8a8.9 8.9 0 0 0 0-17.8Z", 1.6f), Ink("M9.7 8.6h4.6c.6 0 1.1.5 1.1 1.1v4.6c0 .6-.5 1.1-1.1 1.1H9.7c-.6 0-1.1-.5-1.1-1.1V9.7c0-.6.5-1.1 1.1-1.1Z")),
     Plus(Ink("M12 5v14M5 12h14", 2f)),
     Check(Ink("M5.5 13.2l4.3 5.2 8.8-12.8", 1.9f)),
+    Close(Ink("M6 6l12 12M18 6L6 18", 2.2f)),
     Back(Ink("M15 5l-7 7 7 7", 2.3f)),
     Next(Ink("M9 5l7 7-7 7", 2.3f)),
     Grip(Ink("M5 8.5h14M5 12h14M5 15.5h14", 1.7f)),

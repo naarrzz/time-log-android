@@ -318,16 +318,19 @@ internal fun settingsModel(o: JSONObject, en: Boolean): SettingsModel? {
 @Immutable
 internal data class KasRow(val id: String, val cat: Cat, val start: Long, val end: Long, val running: Boolean, val when_: String, val dur: String)
 
+/** Each tile's labels, by its id. */
+private fun JSONObject.subsOf(): Map<String, List<String>> = obj("subs")?.let { s -> s.keys().asSequence().toList().associateWith { s.texts(it) } }.orEmpty()
+
 @Immutable
 internal data class LogModel(
-    val key: String, val line: String, val cat: Cat, val sub: String?, val subs: List<String>, val start: Long, val end: Long, val live: Boolean, val canDelete: Boolean,
+    val key: String, val line: String, val cat: Cat, val sub: String?, val subs: Map<String, List<String>>, val start: Long, val end: Long, val live: Boolean, val canDelete: Boolean,
     val kas: List<KasRow>, val kasCats: List<Cat>, val cats: List<Cat>, val shares: List<Pair<Choice, Boolean>>, val t: Words,
 )
 
 internal fun logModel(o: JSONObject, en: Boolean): LogModel? {
     val c = cat(o.obj("cat")) ?: return null
     return LogModel(
-        o.text("key"), o.text("line"), c, o.textOrNull("sub"), o.obj("subs")?.texts(c.id).orEmpty(), o.time("start"), o.time("end"), o.yes("live"), o.yes("canDelete"),
+        o.text("key"), o.text("line"), c, o.textOrNull("sub"), o.subsOf(), o.time("start"), o.time("end"), o.yes("live"), o.yes("canDelete"),
         o.list("kas") { k -> cat(k.obj("cat"))?.let { KasRow(k.text("id"), it, k.time("start"), k.time("end"), k.yes("running"), k.text("when"), k.text("dur")) } },
         o.list("kasCats", read = ::cat), o.list("cats", read = ::cat), o.list("shares") { Choice(it.text("id"), it.text("name")) to it.yes("on") }, Words.of(o.obj("t"), en),
     )
@@ -339,10 +342,9 @@ internal data class AddModel(val key: String, val title: String, val start: Long
 internal fun addModel(o: JSONObject, en: Boolean): AddModel? {
     val cats = o.list("cats", read = ::cat)
     if (cats.isEmpty()) return null
-    val subs = o.obj("subs")
     return AddModel(
         o.text("key"), o.text("title"), o.time("start"), o.time("end"), o.obj("cat")?.text("id") ?: o.textOrNull("cat"),
-        subs?.keys()?.asSequence()?.associateWith { subs.texts(it) }.orEmpty(), cats, Words.of(o.obj("t"), en),
+        o.subsOf(), cats, Words.of(o.obj("t"), en),
     )
 }
 
@@ -404,7 +406,7 @@ internal data class ToastButton(val i: Int, val text: String, val time: Boolean,
 @Immutable
 internal data class Toast(val id: String, val text: String, val buttons: List<ToastButton>, val picks: Boolean)
 
-internal fun toast(o: JSONObject): Toast? {
+internal fun toastModel(o: JSONObject): Toast? {
     val text = o.text("text")
     if (text.isEmpty()) return null
     var n = -1

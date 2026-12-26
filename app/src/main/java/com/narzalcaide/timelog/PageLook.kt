@@ -25,6 +25,9 @@ internal class PageLook(private val root: View, private val web: WebView) {
     private var on = false
     private var bars = Insets.NONE
     private var keyboard = 0
+    /** The app's own screens cover the page and make room for the keyboard by themselves. */
+    var covered = false
+        set(value) { if (field != value) { field = value; lay() } }
 
     /** Before the page loads. */
     @SuppressLint("RequiresFeature", "ResourceType")   // MainActivity.bridge checked the first; a font is a file too
@@ -51,7 +54,7 @@ internal class PageLook(private val root: View, private val web: WebView) {
 
     private fun lay() {
         if (!on) return root.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard))
-        root.setPadding(bars.left, 0, bars.right, keyboard)   // the page is as tall as what the keyboard leaves
+        root.setPadding(bars.left, 0, bars.right, if (covered) 0 else keyboard)   // the page is as tall as what the keyboard leaves
         tell()
     }
 
