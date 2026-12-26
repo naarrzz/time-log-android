@@ -142,7 +142,7 @@ internal fun SheetFrame(u: Shell, o: OpenSheet, keep: Boolean = false, scroll: S
                 Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 5.dp).background(c.line, RoundedCornerShape(3.dp)))
                 content()
             }
-            if (foot != null) Column(Modifier.fillMaxWidth()) { Rule(); Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = low + 14.dp)) { foot() } }
+            if (foot != null) Column(Modifier.fillMaxWidth()) { Rule(Modifier.graphicsLayer { alpha = if (scroll.canScrollForward) 1f else 0f }); Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = low + 14.dp)) { foot() } }
         }
     }
 }
@@ -189,7 +189,20 @@ private fun EditSheet(u: Shell, o: OpenSheet, s: Sheet.Edit) {
         if (cat != m.cat.id) { a.put("cat", cat); if (sub != null) a.put("sub", sub) } else if (sub != m.sub) a.put("sub", sub ?: JSONObject.NULL)
         scope.launch { val r = page.act("logSave", a); if (r.ok) { page.reload(); o.closing = true } else wrong = r.error }
     }
-    SheetFrame(u, o) {
+    SheetFrame(u, o, foot = {
+        Chips {
+            if (m.live) {
+                val box = remember { arrayOf(Rect.Zero) }
+                Btn(t["moveStart", "Palitan ang start", "Change the start"], Modifier.onGloballyPositioned { box[0] = it.boundsInRoot() }) {
+                    val at = page.now?.live?.logStart ?: m.start
+                    u.picks.open(Pick.Time(box[0], page.words["since", "Since when?"], Page.minuteOf(at), sure = { page.startAt(Page.lastAt(it, System.currentTimeMillis())).also { no -> if (no == null) o.closing = true } }, left = { page.toastHide() }))
+                }
+            }
+            if (m.canDelete) Btn(t["del", "Delete log"], danger = true) { o.closing = true; page.delete(s.key, s.id) }
+            if (changed) { Btn(t["cancel", "Cancel"]) { o.closing = true }; Btn(t["save", "Save"], primary = true) { save() } }
+            else Btn(t["done", "Done"], primary = true) { o.closing = true }
+        }
+    }) {
         SheetTitle(t["title", "Ayusin natin 'to", "Let's fix this"])
         if (!m.live) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.Bottom) {
             TimeField(t["start", "Start"], start, u.picks) { start = it; wrong = "" }
@@ -208,18 +221,6 @@ private fun EditSheet(u: Shell, o: OpenSheet, s: Sheet.Edit) {
         Column {
             Small(t["kasabay", "Kasabay", "Multitasking"], Modifier.padding(bottom = 4.dp))
             KasPart(u, s, m) { closed -> if (closed) o.closing = true else again++; page.reload() }
-        }
-        Chips {
-            if (m.live) {
-                val box = remember { arrayOf(Rect.Zero) }
-                Btn(t["moveStart", "Palitan ang start", "Change the start"], Modifier.onGloballyPositioned { box[0] = it.boundsInRoot() }) {
-                    val at = page.now?.live?.logStart ?: m.start
-                    u.picks.open(Pick.Time(box[0], page.words["since", "Since when?"], Page.minuteOf(at), sure = { page.startAt(Page.lastAt(it, System.currentTimeMillis())).also { no -> if (no == null) o.closing = true } }, left = { page.toastHide() }))
-                }
-            }
-            if (m.canDelete) Btn(t["del", "Delete log"], danger = true) { o.closing = true; page.delete(s.key, s.id) }
-            if (changed) { Btn(t["cancel", "Cancel"]) { o.closing = true }; Btn(t["save", "Save"], primary = true) { save() } }
-            else Btn(t["done", "Done"], primary = true) { o.closing = true }
         }
     }
 }
@@ -303,7 +304,15 @@ private fun AddSheet(u: Shell, o: OpenSheet, s: Sheet.Add) {
             } else { page.reload(); o.closing = true }
         }
     }
-    SheetFrame(u, o, left = { if (s.gap > 0) scope.launch { page.act("addStop"); page.reload() } }) {
+    SheetFrame(u, o, foot = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Wrong(wrong)
+            Chips {
+                Btn(t["cancel", "Nvm"]) { o.closing = true }
+                Btn(t["save", "Save"], primary = true) { save() }
+            }
+        }
+    }, left = { if (s.gap > 0) scope.launch { page.act("addStop"); page.reload() } }) {
         SheetTitle(title)
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
             TimeField(t["start", "Start"], start, u.picks) { start = it; wrong = "" }
@@ -311,11 +320,6 @@ private fun AddSheet(u: Shell, o: OpenSheet, s: Sheet.Add) {
         }
         Grid(m.cats) { x, cell -> TileButton(x, "", x.id == cat, cell) { if (cat != x.id) { cat = x.id; sub = null; wrong = "" } } }
         Labels(t, m.subs[cat].orEmpty(), sub) { sub = it }
-        Wrong(wrong)
-        Chips {
-            Btn(t["cancel", "Nvm"]) { o.closing = true }
-            Btn(t["save", "Save"], primary = true) { save() }
-        }
     }
 }
 
