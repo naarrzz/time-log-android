@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 
 /** What every screen needs: the page, and what opens over the screens. */
 @Stable
-internal class Shell(val page: Page, val menu: MenuHost, val picks: PickHost)
+internal class Shell(val page: Page, val menu: MenuHost, val picks: PickHost) { val row = OpenRow() }
 
 /** A screen's name, and a line under it. */
 @Composable
@@ -77,10 +77,10 @@ internal fun NowScreen(u: Shell, m: NowModel, list: LazyListState) {
     val t = m.t
     val sync = !u.page.app?.sync.isNullOrEmpty()
     Screen(list) {
-        item("top") { ScreenTitle(t["title", "Ngayon", "Now"], m.date) }
-        if (sync) item("sync") { SyncLine(u) }
-        item("live") { LiveCard(u, m) }
-        item("tiles") {
+        part("top", 0.dp) { ScreenTitle(t["title", "Ngayon", "Now"], m.date) }
+        if (sync) part("sync", 14.dp) { SyncLine(u) }
+        part("live", 14.dp) { LiveCard(u, m) }
+        part("tiles", if (m.live == null) 18.dp else 4.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                     Heading(t["ask", "So, anong ganap?", "So, whatcha doin'?"], Modifier.weight(1f))
@@ -92,8 +92,8 @@ internal fun NowScreen(u: Shell, m: NowModel, list: LazyListState) {
                 }
             }
         }
-        item("day") { DayPart(u, m) }
-        if (!m.day.today && m.day.totals.isNotEmpty()) item("totals") {
+        part("day") { DayPart(u, m) }
+        if (!m.day.today && m.day.totals.isNotEmpty()) part("totals") {
             Card {
                 Heading(t["total", "Total"], Modifier.padding(bottom = 8.dp))
                 m.day.totals.forEachIndexed { i, x -> if (i > 0) Rule(); Line(LocalLook.current.mark(x.cat), x.title, value = x.dur) }
@@ -166,7 +166,7 @@ private fun Extras(u: Shell, live: Live, t: Words) {
     var adding by remember { mutableStateOf(false) }
     val enter = expandVertically(Motion.move()) + fadeIn(Motion.fade()); val exit = shrinkVertically(Motion.move()) + fadeOut(Motion.gone())
     fun turn(id: String) { open = if (open == id) "" else id; adding = false }
-    Column(Modifier.padding(top = 2.dp)) {
+    Column(Modifier.padding(top = 6.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(20.dp)) {
             Side(live.sub?.let { it + if (live.subDur.isEmpty()) "" else " · ${live.subDur}" } ?: t["specifically", "+ Specifically"], live.sub != null, open == "subs", if (live.sub != null) Ic.Label else null) { turn("subs") }
             Side(if (live.kas.isEmpty()) t["kasabay", "+ Kasabay", "+ Multitask"] else t["kasabayOn", "Kasabay", "Multitask"] + ": " + live.kas[0].cat.name + if (live.kas.size > 1) " +${live.kas.size - 1}" else "", live.kas.isNotEmpty(), open == "kas", null) { turn("kas") }
@@ -224,7 +224,7 @@ private fun NewLabel(t: Words, done: (String?) -> Unit) {
 private fun DayPart(u: Shell, m: NowModel) {
     val t = m.t; val d = m.day; val page = u.page
     val box = remember { arrayOf(Rect.Zero) }
-    val open = remember(d.key) { OpenRow() }
+    val open = u.row
     val prev = page.step(d.key, -1, d.min); val next = if (d.today) null else page.step(d.key, 1, "")
     val pickDay = t["pickDay", "Pumili ng araw", "Pick a day"]
     Flip(d.key, page.way, prev != null, next != null, go = { by -> page.goDay(if (by < 0) prev else next, by) }) {

@@ -44,9 +44,9 @@ internal fun GapsScreen(u: Shell, m: GapsModel, list: LazyListState) {
     val prev = page.step(m.key, -1, m.min); val next = if (m.today) null else page.step(m.key, 1, "")
     val sync = !page.app?.sync.isNullOrEmpty()
     Screen(list) {
-        item("top") { ScreenTitle(t["title", "Gaps"], m.line) { DayMenu(u, m) } }
-        if (sync) item("sync") { SyncLine(u) }
-        item("gap") {
+        part("top", 0.dp) { ScreenTitle(t["title", "Gaps"], m.line) { DayMenu(u, m) } }
+        if (sync) part("sync", 14.dp) { SyncLine(u) }
+        part("gap", 14.dp) {
             Flip(m.key, page.way, prev != null, next != null, go = { by -> (if (by < 0) prev else next)?.let { page.goGapDay(it, by) } }) {
                 if (m.gap != null) GapPart(u, m, m.gap) else Done(u, m)
             }

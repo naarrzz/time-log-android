@@ -77,6 +77,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
@@ -131,7 +132,7 @@ internal fun Modifier.holdable(menu: MenuHost?, held: (() -> Held?)?, label: Str
     val box = remember { arrayOf(Rect.Zero) }
     val buzz = rememberBuzz()
     fun hold(): Boolean { val h = open?.invoke() ?: return false; if (menu == null || h.items.isEmpty()) return false; h.bounds = box[0]; buzz.hold(); menu.open(h); return true }
-    return onGloballyPositioned { box[0] = it.boundsInRoot() }.semantics {
+    return onGloballyPositioned { box[0] = it.boundsInRoot() }.semantics(mergeDescendants = true) {
         role = Role.Button; if (label != null) contentDescription = label
         onClick { tap(); true }; if (open != null) onLongClick { hold() }
     }.pointerInput(menu) {
@@ -285,7 +286,7 @@ internal fun TileButton(cat: Cat, dur: String, run: Boolean, modifier: Modifier 
     }.holdable(menu, if (held == null) null else ({ Held(held(), radius, false) { TileFace(cat, dur, width, Modifier.fillMaxWidth().fillMaxHeight(), tall, radius, middle) } }),
         label = listOf(cat.name, dur).filter(String::isNotEmpty).joinToString(", "),
         pressed = { at -> down = at != null; if (at != null) { from = at; scope.launch { wave.snapTo(0f); wave.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) } } }, onTap = onTap).semantics { selected = run }) {
-        TileFace(cat, dur, width, Modifier.fillMaxWidth().fillMaxHeight(), tall, radius, middle)
+        TileFace(cat, dur, width, Modifier.fillMaxWidth().fillMaxHeight().clearAndSetSemantics { }, tall, radius, middle)
         Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(radius))) { val w = wave.value; if (w < 1f) drawCircle(cat.on, size.maxDimension * 1.1f * w, from, alpha = .22f * (1f - w)) }
     }
 }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,8 +28,8 @@ import androidx.compose.ui.unit.dp
 internal fun SettingsScreen(u: Shell, m: SettingsModel, list: LazyListState) {
     val c = LocalLook.current; val page = u.page
     Screen(list) {
-        item("top") { ScreenTitle(m.t["title", "Settings"], "") }
-        item("me") {
+        part("top", 0.dp) { ScreenTitle(m.t["title", "Settings"], "") }
+        part("me", 14.dp) {
             Card {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                     Ring(m.ring)
@@ -41,7 +40,7 @@ internal fun SettingsScreen(u: Shell, m: SettingsModel, list: LazyListState) {
                 }
             }
         }
-        items(m.groups, { "g-" + it.title }) { g ->
+        m.groups.forEach { g -> part("group-${g.title}") {
             Column {
                 T(g.title, 13f, 600, c.soft, Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 7.dp).semantics { heading() })
                 Card(pad = 0.dp) {
@@ -69,8 +68,8 @@ internal fun SettingsScreen(u: Shell, m: SettingsModel, list: LazyListState) {
                     }
                 }
             }
-        }
-        if (m.foot.isNotEmpty()) item("foot") { T(m.foot, 12f, 400, c.soft, Modifier.fillMaxWidth(), align = TextAlign.Center) }
+        } }
+        if (m.foot.isNotEmpty()) part("foot", 22.dp) { T(m.foot, 12f, 400, c.soft, Modifier.fillMaxWidth(), align = TextAlign.Center) }
     }
 }
 

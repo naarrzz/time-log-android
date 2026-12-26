@@ -108,10 +108,11 @@ internal val BLURS = Build.VERSION.SDK_INT >= 31
 
 /**
  * The page's glass: what's behind, blurred and a little stronger in color, under a film of [film], with light on its top edge.
- * Android 11 and older can't blur, so there it's nearly solid. Only this small area is blurred, never a list.
+ * Android 11 and older can't blur, so there it's nearly solid. Only this small area is blurred, never a list. [night]: dark
+ * glass on any page, for toasts.
  */
 @Composable
-internal fun Modifier.glass(shape: Shape, film: Color, blur: Dp = 8.dp, rim: Boolean = true): Modifier {
+internal fun Modifier.glass(shape: Shape, film: Color, blur: Dp = 8.dp, rim: Boolean = true, night: Boolean = false): Modifier {
     val c = LocalLook.current
     val behind = LocalBackdrop.current.takeIf { BLURS }
     val kept = if (behind != null) rememberGraphicsLayer() else null
@@ -119,9 +120,10 @@ internal fun Modifier.glass(shape: Shape, film: Color, blur: Dp = 8.dp, rim: Boo
     return onGloballyPositioned { at = it.positionInRoot() }.drawWithCache {
         val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
         val soft = blur.toPx() / SHRINK * 1.4f
-        val sheen = Brush.verticalGradient(0f to c.sheen, .38f to Color.Transparent)
-        val light = Brush.linearGradient(0f to c.glassEdge, .3f to Color.Transparent, .7f to Color.Transparent, 1f to c.glassEdge.copy(alpha = c.glassEdge.alpha * .6f), start = Offset.Zero, end = Offset(size.width, size.height))
-        val top = Brush.verticalGradient(0f to c.glassTop, (1.5.dp.toPx() / size.height).coerceAtMost(1f) to Color.Transparent)
+        val edge = if (night) Color(0x29FFFFFF) else c.glassEdge
+        val sheen = if (night) null else Brush.verticalGradient(0f to c.sheen, .38f to Color.Transparent)
+        val light = Brush.linearGradient(0f to edge, .3f to Color.Transparent, .7f to Color.Transparent, 1f to edge.copy(alpha = edge.alpha * .6f), start = Offset.Zero, end = Offset(size.width, size.height))
+        val top = Brush.verticalGradient(0f to if (night) Color(0x38FFFFFF) else c.glassTop, (1.5.dp.toPx() / size.height).coerceAtMost(1f) to Color.Transparent)
         val vivid = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(c.vivid) })
         val solid = film.copy(alpha = .97f)
         onDrawBehind {
@@ -137,7 +139,7 @@ internal fun Modifier.glass(shape: Shape, film: Color, blur: Dp = 8.dp, rim: Boo
                     scale(SHRINK, Offset.Zero) { drawLayer(kept) }
                     drawRect(film)
                 } else drawRect(solid)
-                drawRect(sheen)
+                if (sheen != null) drawRect(sheen)
                 if (rim) drawPath(path, top, style = Stroke(2.dp.toPx()))
             }
             if (rim) drawPath(path, light, style = Stroke(1.dp.toPx()))
@@ -246,7 +248,7 @@ internal fun TabBar(tabs: List<Choice>, open: String, badge: Int, modifier: Modi
             Row(Modifier.fillMaxSize().padding(horizontal = 11.dp)) {
                 tabs.forEachIndexed { i, t ->
                     Tab(t, if (i == over) c.accent else c.ink, i == over, if (t.id == "gaps") badge else 0, Modifier.width(step).semantics(mergeDescendants = true) {
-                        selected = i == at; role = Role.Tab; contentDescription = t.text; onClick { pick(t.id); true }
+                        selected = i == at; role = Role.Tab; contentDescription = if (t.id == "gaps" && badge > 0) "${t.text}, $badge" else t.text; onClick { pick(t.id); true }
                     })
                 }
             }
@@ -285,10 +287,10 @@ private fun Tab(t: Choice, color: Color, pop: Boolean, badge: Int, modifier: Mod
     Box(modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Icon(Ic.tabs[t.id] ?: Ic.Dots, 28f, color, Modifier.graphicsLayer { scaleX = grow.value; scaleY = grow.value })
-            T(t.text, 10f, 600, color, spacing = .03f, lines = 1, wrap = false)
+            T(t.text, 10f, 600, color, Modifier.clearAndSetSemantics { }, spacing = .03f, lines = 1, wrap = false)
         }
         if (badge > 0) Box(Modifier.align(Alignment.TopCenter).offset(x = 18.dp, y = 2.dp).height(18.dp).widthIn(min = 18.dp).drawBehind { drawRoundRect(Color(0xFFD70015), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }.padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
-            T("$badge", 11.5f, 500, Color.White, lines = 1, wrap = false)
+            T("$badge", 11.5f, 500, Color.White, Modifier.clearAndSetSemantics { }, lines = 1, wrap = false)
         }
     }
 }

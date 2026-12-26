@@ -30,15 +30,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -66,7 +71,15 @@ private suspend fun AwaitPointerEventScope.awaitSideways(down: PointerInputChang
 
 /** The one log row showing its Edit or Delete button. */
 @Stable
-internal class OpenRow { var id by mutableStateOf<String?>(null) }
+internal class OpenRow {
+    var id by mutableStateOf<String?>(null)
+    /** Where it is. A finger anywhere else puts it back. */
+    var box = Rect.Zero
+}
+
+internal fun Modifier.closes(open: OpenRow) = pointerInput(open) {
+    awaitEachGesture { val d = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); if (open.id != null && !open.box.contains(d.position)) open.id = null }
+}
 
 /**
  * Swipe a log like in Mail and Health: left shows Delete, right shows Edit, and a long swipe either way does it. While it's
@@ -78,6 +91,7 @@ internal fun SwipeRow(id: String, open: OpenRow, gone: Boolean, edit: String, de
     val scope = rememberCoroutineScope()
     val buzz = rememberBuzz()
     val x = remember { Animatable(0f) }
+    val here = remember { arrayOfNulls<LayoutCoordinates>(1) }
     var width by remember { mutableIntStateOf(1) }
     var far by remember { mutableStateOf(false) }
     val fold = animateFloatAsState(if (gone) 0f else 1f, tween(FOLD, easing = FastOutLinearInEasing), label = "fold")
@@ -92,13 +106,14 @@ internal fun SwipeRow(id: String, open: OpenRow, gone: Boolean, edit: String, de
     val showing by remember { derivedStateOf { x.value != 0f } }
 
     Box(Modifier.fillMaxWidth().layout { m, k -> val p = m.measure(k); layout(p.width, (p.height * fold.value).roundToInt()) { p.place(0, 0) } }.graphicsLayer { alpha = fold.value }.clipToBounds().onSizeChanged { width = it.width.coerceAtLeast(1) }
+        .onGloballyPositioned { here[0] = it; if (open.id == id) open.box = it.boundsInRoot() }
         .semantics { customActions = listOf(CustomAccessibilityAction(edit) { doEdit(); true }, CustomAccessibilityAction(delete) { doDelete(); true }) }
         .pointerInput(id) {
             val snap = 68.dp.toPx(); val tracker = VelocityTracker()
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 val go = awaitSideways(down) ?: return@awaitEachGesture
-                open.id = id
+                open.id = id; open.box = here[0]?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero
                 tracker.resetTracking()
                 var at = x.value; var past = false
                 fun move(e: PointerInputChange) {

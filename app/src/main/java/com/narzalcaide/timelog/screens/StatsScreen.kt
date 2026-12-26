@@ -51,30 +51,30 @@ internal fun StatsScreen(u: Shell, m: WeekModel, list: LazyListState) {
     LaunchedEffect(page.opened, m.mode) { sweep.snapTo(0f); sweep.animateTo(1f, tween(450, easing = LinearOutSlowInEasing)) }
     val part = { sweep.value }
     Screen(list) {
-        item("top") {
+        part("top", 0.dp) {
             ScreenTitle(t["title", "Stats"], "") {
                 if (mine) Seg(remember(t) { listOf(Choice("week", t["week", "Week"]), Choice("month", t["month", "Month"])) }, page.mode) { page.goMode(it) }
             }
         }
-        if (m.who.size > 1) item("who") {
+        if (m.who.size > 1) part("who", 14.dp) {
             Box(Modifier.fillMaxWidth(), Alignment.Center) { Seg(remember(m.who) { m.who.map { it.first } }, page.who.orEmpty()) { page.goWho(it) } }
         }
-        if (m.insight.isNotEmpty()) item("insight") { Insight(m, part) }
-        item("time") { TimeCard(u, m, part) }
-        item("shares") {
+        if (m.insight.isNotEmpty()) part("insight", 14.dp) { Insight(m, part) }
+        part("time", if (m.insight.isEmpty()) 14.dp else 18.dp) { TimeCard(u, m, part) }
+        part("shares") {
             Section(t["shares", "Saan napunta oras mo?", "Where'd your time go?"]) {
                 if (m.shares.isEmpty()) Quiet(t["empty", "Wala pa. Chill ka pa siguro.", "Nothing yet."])
                 m.shares.forEachIndexed { i, x -> if (i > 0) Rule(); ShareLine(x, part) }
                 m.subs.forEach { Rows(it, m.shares.isNotEmpty()) }
             }
         }
-        if (m.kasabay.isNotEmpty()) item("kasabay") { Section(t["kasabay", "Kasabay", "Multitasking"]) { m.kasabay.forEachIndexed { i, b -> Rows(b, i > 0) } } }
+        if (m.kasabay.isNotEmpty()) part("kasabay") { Section(t["kasabay", "Kasabay", "Multitasking"]) { m.kasabay.forEachIndexed { i, b -> Rows(b, i > 0) } } }
     }
 }
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) = Column {
-    Heading(title, Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 12.dp), 17f)
+    Heading(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp), 17f)
     Card(pad = 0.dp) { Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { content() } }
 }
 

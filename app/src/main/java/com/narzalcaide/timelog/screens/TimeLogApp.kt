@@ -72,6 +72,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.narzalcaide.timelog.PageLook
@@ -122,7 +123,7 @@ private fun Screens(u: Shell) {
     glass.moves = { lists[page.tab]?.let { it.firstVisibleItemIndex; it.firstVisibleItemScrollOffset }; page.now; page.gaps; page.week; page.settings }
     BackHandler(page.tab != "now") { page.pick("now") }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).closes(u.row)) {
         val low = bars.calculateBottomPadding()
         val edges = remember(bars.calculateTopPadding(), low, maxWidth) { Edges(bars.calculateTopPadding(), low, PageLook.tabBarBottom(low.value).dp, maxOf(16.dp, (maxWidth - 488.dp) / 2)) }
         CompositionLocalProvider(LocalEdges provides edges, LocalBackdrop provides glass, LocalOverscrollFactory provides Bounces) {
@@ -153,8 +154,11 @@ private fun Screens(u: Shell) {
 @Composable
 internal fun Screen(list: LazyListState, content: LazyListScope.() -> Unit) {
     val e = LocalEdges.current
-    LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(e.side, e.top + 14.dp, e.side, e.end + 6.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+    LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(e.side, e.top + 14.dp, e.side, e.end + 6.dp), content = content)
 }
+
+/** One part of a screen, [top] under the one before it (the page's gaps: 14 under the name, 18 between cards). */
+internal fun LazyListScope.part(key: String, top: Dp = 18.dp, content: @Composable () -> Unit) = item(key, key.substringBefore('-')) { Box(Modifier.padding(top = top)) { content() } }
 
 // MARK: a short message
 
@@ -176,7 +180,7 @@ private fun ToastBar(u: Shell, modifier: Modifier) {
             ShadowOf(shape, 28.dp, 10.dp, androidx.compose.ui.graphics.Color.Black.copy(alpha = .3f))
             Column(
                 // over a sheet the glass would show the screen behind it, so it's solid there
-                Modifier.fillMaxWidth().then(if (sheet) Modifier.background(c.toast, shape) else Modifier.glass(shape, c.toast.copy(alpha = .78f), 20.dp)).pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } }
+                Modifier.fillMaxWidth().then(if (sheet) Modifier.background(c.toast, shape) else Modifier.glass(shape, c.toast.copy(alpha = .84f), 20.dp, night = true)).pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } }
                     .padding(horizontal = 14.dp, vertical = 12.dp).animateContentSize(Motion.move()).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(10.dp),
             ) {
                 T(x.text.tied(), 14f, 400, c.toastInk)
