@@ -44,6 +44,11 @@ class LookTest {
         assertEquals("1h 30m", formatDuration(90 * min))
     }
 
+    @Test fun googlesAnswerCantBreakOutOfTheScript() {
+        assertEquals("if (window.timeLogGoogle) window.timeLogGoogle(\"\", \"cancelled\");", GoogleSignIn.answer(null, "cancelled"))
+        assertTrue(GoogleSignIn.answer("a\");x(\"", "").contains("""a\");x(\"""))
+    }
+
     /** The app cuts these in by name, so a renamed one would quietly do nothing. */
     @Test fun theStylesHaveAPlaceForTheFont() {
         val css = File("src/main/assets/look/look.css").readText()

@@ -72,7 +72,7 @@ Make a separate test account for this, with made-up logs. Never a real one.
 3. At least 12 testers with Android phones, opted in 14 days in a row, for each app ([rule](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)). The same people can test both. Google asks how they used the app and what was changed.
 4. Upload the bundle, fill in the forms above, submit.
 5. Try the app on a real phone (list below).
-6. For Continue with Google in the app: an Android OAuth client for each app ID and signing key, in Google Cloud. Until then the button stays hidden and people sign in with email and password.
+6. For Continue with Google in the Play version: an Android OAuth client in Google Cloud (project time-log-110526) for com.narzangelo.timelog with the SHA-1 of the key Play signs with (Play Console, after the first upload). Then set `GOOGLE` to true for `play` in `app/build.gradle.kts`. Until then the button stays hidden there. The GitHub version has its client ("Time Log Android").
 7. The GitHub APK after Play is out: from 2027 Android blocks new installs from [developers Google hasn't verified](https://developer.android.com/developer-verification), so register its key too or retire it.
 
 ## Not tested yet
