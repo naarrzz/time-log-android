@@ -56,7 +56,7 @@ class AlertReceiver : BroadcastReceiver() {
                 // Only if the same log is still the one running.
                 val r = snap.running ?: return
                 if (now - r.start < Alerts.LONG_AFTER_MS - 60_000) return
-                post(context, Notifs.ID_LONG, "Still on ${r.name}?", "It's been over 4 hours. Did you forget to stop it?")
+                post(context, Notifs.ID_LONG, "Still on ${r.name}?", "It's been over 4 hours. Did you forget to stop it?", stop = true)
             }
             Alerts.GAPS -> {
                 if (snap.gaps <= 0 || snap.day != dayKey(now)) return
@@ -66,13 +66,14 @@ class AlertReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun post(context: Context, id: Int, title: String, text: String) {
+    private fun post(context: Context, id: Int, title: String, text: String, stop: Boolean = false) {
         Notifs.ensureChannels(context)
         val n = Notification.Builder(context, Notifs.CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)
+            .apply { if (stop) addAction(Notifs.stop(context)) }
             .setContentIntent(Notifs.open(context))
             .build()
         context.getSystemService(NotificationManager::class.java).notify(id, n)
@@ -80,9 +81,14 @@ class AlertReceiver : BroadcastReceiver() {
 }
 
 // Alarms and posted notifications don't survive a reboot or an update, so bring them back from the last snapshot.
+// The timers count from the phone's own start, so they're set again too when its clock changes.
 class BootReceiver : BroadcastReceiver() {
+    private companion object {
+        val ACTIONS = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        if (intent.action !in ACTIONS) return
         Show.all(context, Store.load(context))
     }
 }
