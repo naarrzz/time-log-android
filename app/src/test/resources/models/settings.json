@@ -1,0 +1,312 @@
+{
+ "who": "owner@example.test",
+ "sync": "Naka-sync",
+ "signedIn": true,
+ "ring": [
+  {
+   "s": 0,
+   "e": 0.2708333333333333,
+   "cat": {
+    "id": "tulog",
+    "name": "Tulog/Pahinga",
+    "c": "#3E4A7A",
+    "mark": "#626B93",
+    "tile": "#3E4A7A",
+    "on": "#fff",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.2916666666666667,
+   "e": 0.3541666666666667,
+   "cat": {
+    "id": "gym",
+    "name": "Gym",
+    "c": "#C9A227",
+    "mark": "#C9A227",
+    "tile": "#C9A227",
+    "on": "#1D1C08",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.3541666666666667,
+   "e": 0.375,
+   "cat": {
+    "id": "kain",
+    "name": "Kain",
+    "c": "#8DB255",
+    "mark": "#8DB255",
+    "tile": "#8DB255",
+    "on": "#1D1C08",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.3958333333333333,
+   "e": 0.5,
+   "cat": {
+    "id": "content",
+    "name": "Content",
+    "c": "#E0682B",
+    "mark": "#E0682B",
+    "tile": "#BE5825",
+    "on": "#fff",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.5,
+   "e": 0.53125,
+   "cat": {
+    "id": "kain",
+    "name": "Kain",
+    "c": "#8DB255",
+    "mark": "#8DB255",
+    "tile": "#8DB255",
+    "on": "#1D1C08",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.5416666666666666,
+   "e": 0.6875,
+   "cat": {
+    "id": "side",
+    "name": "Side projects",
+    "c": "#3AA0B8",
+    "mark": "#3AA0B8",
+    "tile": "#2D7D90",
+    "on": "#fff",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.7083333333333334,
+   "e": 0.7395833333333334,
+   "cat": {
+    "id": "biyahe",
+    "name": "Biyahe",
+    "c": "#7C8A93",
+    "mark": "#7C8A93",
+    "tile": "#69757D",
+    "on": "#fff",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.75,
+   "e": 0.8125,
+   "cat": {
+    "id": "coaching",
+    "name": "Coaching",
+    "c": "#1F8A6B",
+    "mark": "#1F8A6B",
+    "tile": "#1E8467",
+    "on": "#fff",
+    "hidden": false
+   }
+  },
+  {
+   "s": 0.8269931018518518,
+   "e": 0.8617776273148148,
+   "cat": {
+    "id": "side",
+    "name": "Side projects",
+    "c": "#3AA0B8",
+    "mark": "#3AA0B8",
+    "tile": "#2D7D90",
+    "on": "#fff",
+    "hidden": false
+   }
+  }
+ ],
+ "groups": [
+  {
+   "title": "Oras mo",
+   "rows": [
+    {
+     "id": "goals",
+     "t": "Goals at limits",
+     "value": "2",
+     "danger": false
+    },
+    {
+     "id": "sched",
+     "t": "Schedule",
+     "value": "Internship",
+     "danger": false
+    },
+    {
+     "id": "share",
+     "t": "Sharing",
+     "value": "4",
+     "danger": false
+    }
+   ]
+  },
+  {
+   "title": "App",
+   "rows": [
+    {
+     "id": "looks",
+     "t": "Looks",
+     "value": "Auto",
+     "danger": false
+    },
+    {
+     "id": "lang",
+     "t": "Language",
+     "value": "Filipino",
+     "danger": false
+    },
+    {
+     "id": "watch",
+     "t": "Watch",
+     "value": "",
+     "danger": false
+    }
+   ]
+  },
+  {
+   "title": "Data",
+   "rows": [
+    {
+     "id": "backup",
+     "t": "Backup",
+     "value": "",
+     "danger": false
+    },
+    {
+     "id": "restore",
+     "t": "Ibalik ang logs",
+     "value": "History o file",
+     "danger": false
+    },
+    {
+     "id": "reset",
+     "t": "Reset logs",
+     "value": "",
+     "danger": true
+    }
+   ]
+  },
+  {
+   "title": "Account",
+   "rows": [
+    {
+     "id": "privacy",
+     "t": "Privacy",
+     "value": "",
+     "danger": false
+    },
+    {
+     "id": "signout",
+     "t": "Sign out",
+     "value": "",
+     "danger": true
+    },
+    {
+     "id": "delete",
+     "t": "Delete account",
+     "value": "",
+     "danger": true
+    }
+   ]
+  }
+ ],
+ "goals": [
+  {
+   "id": "g1",
+   "cat": {
+    "id": "gym",
+    "name": "Gym",
+    "c": "#C9A227",
+    "mark": "#C9A227",
+    "tile": "#C9A227",
+    "on": "#1D1C08",
+    "hidden": false
+   },
+   "title": "Gym",
+   "sub": null,
+   "value": "1.5h / day · 5x a week"
+  },
+  {
+   "id": "g2",
+   "cat": {
+    "id": "scroll",
+    "name": "Scroll",
+    "c": "#D14B4B",
+    "mark": "#D14B4B",
+    "tile": "#C94848",
+    "on": "#fff",
+    "hidden": false
+   },
+   "title": "Scroll",
+   "sub": null,
+   "value": "max 1h / day"
+  }
+ ],
+ "schedules": [
+  {
+   "id": "s1",
+   "cat": {
+    "id": "intern",
+    "name": "Internship",
+    "c": "#2F6FBF",
+    "mark": "#2F6FBF",
+    "tile": "#2F6FBF",
+    "on": "#fff",
+    "hidden": false
+   },
+   "title": "Internship",
+   "sub": "Mon–Fri, 9:00 AM – 6:00 PM",
+   "value": ""
+  }
+ ],
+ "theme": "auto",
+ "themes": [
+  {
+   "id": "auto",
+   "t": "Auto"
+  },
+  {
+   "id": "light",
+   "t": "Light"
+  },
+  {
+   "id": "dim",
+   "t": "Dim"
+  },
+  {
+   "id": "dark",
+   "t": "Dark"
+  }
+ ],
+ "lang": "fil",
+ "langs": [
+  {
+   "id": "fil",
+   "t": "Filipino"
+  },
+  {
+   "id": "en",
+   "t": "English"
+  }
+ ],
+ "version": "v0.16.0",
+ "foot": "v0.16.0 · by Narz Angelo Alcaide",
+ "t": {
+  "title": "Settings",
+  "goals": "Goals at limits",
+  "goalsText": "Goal para sa gusto mong abutin, limit para sa ayaw mong sumobra. Makikita mo ang progress sa Stats.",
+  "goalAdd": "+ Add goal o limit",
+  "sched": "Schedule",
+  "schedText": "May work o klase na fixed ang oras? Kusa itong magka-Kasabay sa mga oras na 'yon.",
+  "schedAdd": "+ Add schedule",
+  "none": "Wala pa.",
+  "done": "Done",
+  "looks": "Looks",
+  "lang": "Language"
+ }
+}

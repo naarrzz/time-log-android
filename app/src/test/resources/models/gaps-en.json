@@ -1,0 +1,203 @@
+{
+ "line": "42 gaps in the last 7 days",
+ "badge": 42,
+ "day": {
+  "key": "2026-12-27",
+  "title": "Today",
+  "today": true,
+  "min": "2026-12-08",
+  "max": "2026-12-27"
+ },
+ "days": [
+  {
+   "key": "2026-12-27",
+   "title": "Today",
+   "n": 6,
+   "done": false,
+   "on": true
+  },
+  {
+   "key": "2026-12-26",
+   "title": "Yesterday",
+   "n": 6,
+   "done": false,
+   "on": false
+  },
+  {
+   "key": "2026-12-25",
+   "title": "Fri, Dec 25",
+   "n": 6,
+   "done": false,
+   "on": false
+  },
+  {
+   "key": "2026-12-24",
+   "title": "Thu, Dec 24",
+   "n": 6,
+   "done": false,
+   "on": false
+  },
+  {
+   "key": "2026-12-23",
+   "title": "Wed, Dec 23",
+   "n": 6,
+   "done": false,
+   "on": false
+  },
+  {
+   "key": "2026-12-22",
+   "title": "Tue, Dec 22",
+   "n": 6,
+   "done": false,
+   "on": false
+  },
+  {
+   "key": "2026-12-21",
+   "title": "Mon, Dec 21",
+   "n": 6,
+   "done": false,
+   "on": false
+  }
+ ],
+ "step": 1,
+ "total": 6,
+ "count": "1 of 6",
+ "left": "· 2h 21m not logged yet",
+ "gap": {
+  "start": 1798324200000,
+  "end": 1798326000000,
+  "when": "6:30 AM – 7:00 AM",
+  "dur": "30m",
+  "ask": "30m with no log. What happened here?"
+ },
+ "before": {
+  "cat": {
+   "id": "tulog",
+   "name": "Tulog/Pahinga",
+   "c": "#3E4A7A",
+   "mark": "#626B93",
+   "tile": "#3E4A7A",
+   "on": "#fff",
+   "hidden": false
+  },
+  "text": "until 6:30 AM"
+ },
+ "after": {
+  "cat": {
+   "id": "gym",
+   "name": "Gym",
+   "c": "#C9A227",
+   "mark": "#C9A227",
+   "tile": "#C9A227",
+   "on": "#1D1C08",
+   "hidden": false
+  },
+  "text": "from 7:00 AM"
+ },
+ "usual": [
+  {
+   "id": "side",
+   "name": "Side projects",
+   "c": "#3AA0B8",
+   "mark": "#3AA0B8",
+   "tile": "#2D7D90",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "content",
+   "name": "Content",
+   "c": "#E0682B",
+   "mark": "#E0682B",
+   "tile": "#BE5825",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "tulog",
+   "name": "Tulog/Pahinga",
+   "c": "#3E4A7A",
+   "mark": "#626B93",
+   "tile": "#3E4A7A",
+   "on": "#fff",
+   "hidden": false
+  }
+ ],
+ "rest": [
+  {
+   "id": "intern",
+   "name": "Internship",
+   "c": "#2F6FBF",
+   "mark": "#2F6FBF",
+   "tile": "#2F6FBF",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "school",
+   "name": "School",
+   "c": "#7A4FC9",
+   "mark": "#7F56CB",
+   "tile": "#7A4FC9",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "gym",
+   "name": "Gym",
+   "c": "#C9A227",
+   "mark": "#C9A227",
+   "tile": "#C9A227",
+   "on": "#1D1C08",
+   "hidden": false
+  },
+  {
+   "id": "coaching",
+   "name": "Coaching",
+   "c": "#1F8A6B",
+   "mark": "#1F8A6B",
+   "tile": "#1E8467",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "biyahe",
+   "name": "Biyahe",
+   "c": "#7C8A93",
+   "mark": "#7C8A93",
+   "tile": "#69757D",
+   "on": "#fff",
+   "hidden": false
+  },
+  {
+   "id": "kain",
+   "name": "Kain",
+   "c": "#8DB255",
+   "mark": "#8DB255",
+   "tile": "#8DB255",
+   "on": "#1D1C08",
+   "hidden": false
+  },
+  {
+   "id": "scroll",
+   "name": "Scroll",
+   "c": "#D14B4B",
+   "mark": "#D14B4B",
+   "tile": "#C94848",
+   "on": "#fff",
+   "hidden": false
+  }
+ ],
+ "done": null,
+ "t": {
+  "title": "Gaps",
+  "usual": "You usually do this",
+  "rest": "More",
+  "skip": "Skip",
+  "split": "Split it up",
+  "other": "Another day…",
+  "prevDay": "Previous day",
+  "nextDay": "Next day",
+  "pickDay": "Pick a day"
+ }
+}

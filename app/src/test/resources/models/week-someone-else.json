@@ -1,0 +1,130 @@
+{
+ "mode": "week",
+ "off": 0,
+ "who": [
+  {
+   "id": null,
+   "name": "Ikaw",
+   "on": false
+  },
+  {
+   "id": "theirs",
+   "name": "test0000friend",
+   "on": true
+  },
+  {
+   "id": "off",
+   "name": "test0000friend",
+   "on": false
+  }
+ ],
+ "whoOn": "theirs",
+ "t": {
+  "title": "Stats",
+  "axis": [
+   "12 AM",
+   "6 AM",
+   "12 PM",
+   "6 PM",
+   "12 AM"
+  ],
+  "week": "Week",
+  "month": "Month",
+  "hint": "I-tap o i-hold ang kulay para makita kung ano.",
+  "shares": "Saan napunta oras ni test0000friend?",
+  "kasabay": "Kasabay",
+  "prev": "Nakaraang linggo",
+  "next": "Susunod na linggo",
+  "empty": "Wala pa. Chill ka pa siguro."
+ },
+ "title": "Dec 27 – Jan 2",
+ "canPrev": true,
+ "canNext": false,
+ "insight": null,
+ "month": null,
+ "note": "Tap ang isang araw para makita ang logs.",
+ "days": [
+  {
+   "key": "2026-12-27",
+   "title": "Sun",
+   "label": "Sun, Dec 27",
+   "future": false,
+   "hours": "0h",
+   "segs": [
+    {
+     "s": 0,
+     "e": 0.8617865046296296,
+     "cat": null,
+     "title": "Walang log",
+     "dur": "20h 41m",
+     "when": "Sun, 12:00 AM – 8:40 PM"
+    }
+   ],
+   "logs": [],
+   "empty": "Walang naka-log dito."
+  },
+  {
+   "key": "2026-12-28",
+   "title": "Mon",
+   "label": "Mon, Dec 28",
+   "future": true,
+   "hours": "",
+   "segs": [],
+   "logs": [],
+   "empty": "Walang naka-log dito."
+  },
+  {
+   "key": "2026-12-29",
+   "title": "Tue",
+   "label": "Tue, Dec 29",
+   "future": true,
+   "hours": "",
+   "segs": [],
+   "logs": [],
+   "empty": "Walang naka-log dito."
+  },
+  {
+   "key": "2026-12-30",
+   "title": "Wed",
+   "label": "Wed, Dec 30",
+   "future": true,
+   "hours": "",
+   "segs": [],
+   "logs": [],
+   "empty": "Walang naka-log dito."
+  },
+  {
+   "key": "2026-12-31",
+   "title": "Thu",
+   "label": "Thu, Dec 31",
+   "future": true,
+   "hours": "",
+   "segs": [],
+   "logs": [],
+   "empty": "Walang naka-log dito."
+  },
+  {
+   "key": "2027-01-01",
+   "title": "Fri",
+   "label": "Fri, Jan 1",
+   "future": true,
+   "hours": "",
+   "segs": [],
+   "logs": [],
+   "empty": "Walang naka-log dito."
+  },
+  {
+   "key": "2027-01-02",
+   "title": "Sat",
+   "label": "Sat, Jan 2",
+   "future": true,
+   "hours": "",
+   "segs": [],
+   "logs": [],
+   "empty": "Walang naka-log dito."
+  }
+ ],
+ "shares": [],
+ "subs": [],
+ "kasabay": []
+}

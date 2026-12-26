@@ -1,0 +1,28 @@
+{
+ "api": 1,
+ "lang": "en",
+ "theme": "auto",
+ "tab": "now",
+ "badge": 42,
+ "signedIn": true,
+ "web": null,
+ "sync": null,
+ "tabs": [
+  {
+   "id": "now",
+   "t": "Now"
+  },
+  {
+   "id": "gaps",
+   "t": "Gaps"
+  },
+  {
+   "id": "week",
+   "t": "Stats"
+  },
+  {
+   "id": "settings",
+   "t": "Settings"
+  }
+ ]
+}

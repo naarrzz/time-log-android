@@ -1,0 +1,500 @@
+{
+ "mode": "week",
+ "off": 0,
+ "who": [
+  {
+   "id": null,
+   "name": "You",
+   "on": true
+  },
+  {
+   "id": "theirs",
+   "name": "test0000friend",
+   "on": false
+  },
+  {
+   "id": "off",
+   "name": "test0000friend",
+   "on": false
+  }
+ ],
+ "whoOn": null,
+ "t": {
+  "title": "Stats",
+  "axis": [
+   "12 AM",
+   "6 AM",
+   "12 PM",
+   "6 PM",
+   "12 AM"
+  ],
+  "week": "Week",
+  "month": "Month",
+  "hint": "Tap or hold a color to see what it was.",
+  "shares": "Where'd your time go?",
+  "kasabay": "Multitasking",
+  "prev": "Previous week",
+  "next": "Next week",
+  "empty": "Nothing yet. Taking it easy, huh."
+ },
+ "title": "Dec 27 – Jan 2",
+ "canPrev": true,
+ "canNext": false,
+ "insight": {
+  "text": "Gym: 4x to go this week.",
+  "goals": [
+   {
+    "title": "Gym",
+    "value": "1 / 5x · today 1.5h / 1.5h",
+    "c": "#C9A227",
+    "mark": "#C9A227",
+    "parts": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "over": false
+   },
+   {
+    "title": "Scroll",
+    "value": "0h / 1h max today",
+    "c": "#D14B4B",
+    "mark": "#D14B4B",
+    "parts": [
+     0
+    ],
+    "over": false
+   }
+  ]
+ },
+ "days": [
+  {
+   "key": "2026-12-27",
+   "n": 27,
+   "title": "Sun",
+   "label": "Sun, Dec 27",
+   "today": true,
+   "future": false,
+   "off": false,
+   "hours": "18h",
+   "segs": [
+    {
+     "s": 0,
+     "e": 0.2708333333333333,
+     "cat": {
+      "id": "tulog",
+      "name": "Tulog/Pahinga",
+      "c": "#3E4A7A",
+      "mark": "#626B93",
+      "tile": "#3E4A7A",
+      "on": "#fff",
+      "hidden": false
+     },
+     "title": "Tulog/Pahinga",
+     "dur": "6h 30m",
+     "when": "Sun, 12:00 AM – 6:30 AM"
+    },
+    {
+     "s": 0.2708333333333333,
+     "e": 0.2916666666666667,
+     "cat": null,
+     "title": "No log",
+     "dur": "30m",
+     "when": "Sun, 6:30 AM – 7:00 AM"
+    },
+    {
+     "s": 0.2916666666666667,
+     "e": 0.3541666666666667,
+     "cat": {
+      "id": "gym",
+      "name": "Gym",
+      "c": "#C9A227",
+      "mark": "#C9A227",
+      "tile": "#C9A227",
+      "on": "#1D1C08",
+      "hidden": false
+     },
+     "title": "Gym",
+     "dur": "1h 30m",
+     "when": "Sun, 7:00 AM – 8:30 AM"
+    },
+    {
+     "s": 0.3541666666666667,
+     "e": 0.375,
+     "cat": {
+      "id": "kain",
+      "name": "Kain",
+      "c": "#8DB255",
+      "mark": "#8DB255",
+      "tile": "#8DB255",
+      "on": "#1D1C08",
+      "hidden": false
+     },
+     "title": "Kain",
+     "dur": "30m",
+     "when": "Sun, 8:30 AM – 9:00 AM"
+    },
+    {
+     "s": 0.375,
+     "e": 0.3958333333333333,
+     "cat": null,
+     "title": "No log",
+     "dur": "30m",
+     "when": "Sun, 9:00 AM – 9:30 AM"
+    },
+    {
+     "s": 0.3958333333333333,
+     "e": 0.5,
+     "cat": {
+      "id": "content",
+      "name": "Content",
+      "c": "#E0682B",
+      "mark": "#E0682B",
+      "tile": "#BE5825",
+      "on": "#fff",
+      "hidden": false
+     },
+     "title": "Content",
+     "dur": "2h 30m",
+     "when": "Sun, 9:30 AM – 12:00 PM"
+    },
+    {
+     "s": 0.5,
+     "e": 0.53125,
+     "cat": {
+      "id": "kain",
+      "name": "Kain",
+      "c": "#8DB255",
+      "mark": "#8DB255",
+      "tile": "#8DB255",
+      "on": "#1D1C08",
+      "hidden": false
+     },
+     "title": "Kain",
+     "dur": "45m",
+     "when": "Sun, 12:00 PM – 12:45 PM"
+    },
+    {
+     "s": 0.53125,
+     "e": 0.5416666666666666,
+     "cat": null,
+     "title": "No log",
+     "dur": "15m",
+     "when": "Sun, 12:45 PM – 1:00 PM"
+    },
+    {
+     "s": 0.5416666666666666,
+     "e": 0.6875,
+     "cat": {
+      "id": "side",
+      "name": "Side projects",
+      "c": "#3AA0B8",
+      "mark": "#3AA0B8",
+      "tile": "#2D7D90",
+      "on": "#fff",
+      "hidden": false
+     },
+     "title": "Side projects",
+     "dur": "3h 30m",
+     "when": "Sun, 1:00 PM – 4:30 PM"
+    },
+    {
+     "s": 0.6875,
+     "e": 0.7083333333333334,
+     "cat": null,
+     "title": "No log",
+     "dur": "30m",
+     "when": "Sun, 4:30 PM – 5:00 PM"
+    },
+    {
+     "s": 0.7083333333333334,
+     "e": 0.7395833333333334,
+     "cat": {
+      "id": "biyahe",
+      "name": "Biyahe",
+      "c": "#7C8A93",
+      "mark": "#7C8A93",
+      "tile": "#69757D",
+      "on": "#fff",
+      "hidden": false
+     },
+     "title": "Biyahe",
+     "dur": "45m",
+     "when": "Sun, 5:00 PM – 5:45 PM"
+    },
+    {
+     "s": 0.7395833333333334,
+     "e": 0.75,
+     "cat": null,
+     "title": "No log",
+     "dur": "15m",
+     "when": "Sun, 5:45 PM – 6:00 PM"
+    },
+    {
+     "s": 0.75,
+     "e": 0.8125,
+     "cat": {
+      "id": "coaching",
+      "name": "Coaching",
+      "c": "#1F8A6B",
+      "mark": "#1F8A6B",
+      "tile": "#1E8467",
+      "on": "#fff",
+      "hidden": false
+     },
+     "title": "Coaching",
+     "dur": "1h 30m",
+     "when": "Sun, 6:00 PM – 7:30 PM"
+    },
+    {
+     "s": 0.8125,
+     "e": 0.8269931018518518,
+     "cat": null,
+     "title": "No log",
+     "dur": "21m",
+     "when": "Sun, 7:30 PM – 7:50 PM"
+    },
+    {
+     "s": 0.8269931018518518,
+     "e": 0.8617781018518519,
+     "cat": {
+      "id": "side",
+      "name": "Side projects",
+      "c": "#3AA0B8",
+      "mark": "#3AA0B8",
+      "tile": "#2D7D90",
+      "on": "#fff",
+      "hidden": false
+     },
+     "title": "Side projects",
+     "dur": "50m",
+     "when": "Sun, 7:50 PM – 8:40 PM"
+    }
+   ]
+  },
+  {
+   "key": "2026-12-28",
+   "n": 28,
+   "title": "Mon",
+   "label": "Mon, Dec 28",
+   "today": false,
+   "future": true,
+   "off": true,
+   "hours": "",
+   "segs": []
+  },
+  {
+   "key": "2026-12-29",
+   "n": 29,
+   "title": "Tue",
+   "label": "Tue, Dec 29",
+   "today": false,
+   "future": true,
+   "off": true,
+   "hours": "",
+   "segs": []
+  },
+  {
+   "key": "2026-12-30",
+   "n": 30,
+   "title": "Wed",
+   "label": "Wed, Dec 30",
+   "today": false,
+   "future": true,
+   "off": true,
+   "hours": "",
+   "segs": []
+  },
+  {
+   "key": "2026-12-31",
+   "n": 31,
+   "title": "Thu",
+   "label": "Thu, Dec 31",
+   "today": false,
+   "future": true,
+   "off": true,
+   "hours": "",
+   "segs": []
+  },
+  {
+   "key": "2027-01-01",
+   "n": 1,
+   "title": "Fri",
+   "label": "Fri, Jan 1",
+   "today": false,
+   "future": true,
+   "off": true,
+   "hours": "",
+   "segs": []
+  },
+  {
+   "key": "2027-01-02",
+   "n": 2,
+   "title": "Sat",
+   "label": "Sat, Jan 2",
+   "today": false,
+   "future": true,
+   "off": true,
+   "hours": "",
+   "segs": []
+  }
+ ],
+ "month": null,
+ "shares": [
+  {
+   "cat": {
+    "id": "tulog",
+    "name": "Tulog/Pahinga",
+    "c": "#3E4A7A",
+    "mark": "#626B93",
+    "tile": "#3E4A7A",
+    "on": "#fff",
+    "hidden": false
+   },
+   "dur": "6h 30m",
+   "pct": "35%",
+   "part": 1
+  },
+  {
+   "cat": {
+    "id": "side",
+    "name": "Side projects",
+    "c": "#3AA0B8",
+    "mark": "#3AA0B8",
+    "tile": "#2D7D90",
+    "on": "#fff",
+    "hidden": false
+   },
+   "dur": "4h 20m",
+   "pct": "24%",
+   "part": 0.6668984615384616
+  },
+  {
+   "cat": {
+    "id": "content",
+    "name": "Content",
+    "c": "#E0682B",
+    "mark": "#E0682B",
+    "tile": "#BE5825",
+    "on": "#fff",
+    "hidden": false
+   },
+   "dur": "2h 30m",
+   "pct": "14%",
+   "part": 0.38461538461538464
+  },
+  {
+   "cat": {
+    "id": "gym",
+    "name": "Gym",
+    "c": "#C9A227",
+    "mark": "#C9A227",
+    "tile": "#C9A227",
+    "on": "#1D1C08",
+    "hidden": false
+   },
+   "dur": "1h 30m",
+   "pct": "8%",
+   "part": 0.23076923076923078
+  },
+  {
+   "cat": {
+    "id": "coaching",
+    "name": "Coaching",
+    "c": "#1F8A6B",
+    "mark": "#1F8A6B",
+    "tile": "#1E8467",
+    "on": "#fff",
+    "hidden": false
+   },
+   "dur": "1h 30m",
+   "pct": "8%",
+   "part": 0.23076923076923078
+  },
+  {
+   "cat": {
+    "id": "kain",
+    "name": "Kain",
+    "c": "#8DB255",
+    "mark": "#8DB255",
+    "tile": "#8DB255",
+    "on": "#1D1C08",
+    "hidden": false
+   },
+   "dur": "1h 15m",
+   "pct": "7%",
+   "part": 0.19230769230769232
+  },
+  {
+   "cat": {
+    "id": "biyahe",
+    "name": "Biyahe",
+    "c": "#7C8A93",
+    "mark": "#7C8A93",
+    "tile": "#69757D",
+    "on": "#fff",
+    "hidden": false
+   },
+   "dur": "45m",
+   "pct": "4%",
+   "part": 0.11538461538461539
+  }
+ ],
+ "subs": [
+  {
+   "title": "Specifically",
+   "rows": [
+    {
+     "title": "Side projects · Coding",
+     "sub": null,
+     "value": "50m",
+     "c": "#3AA0B8",
+     "mark": "#3AA0B8"
+    },
+    {
+     "title": "Biyahe · Jeep",
+     "sub": null,
+     "value": "45m",
+     "c": "#7C8A93",
+     "mark": "#7C8A93"
+    }
+   ]
+  }
+ ],
+ "kasabay": [
+  {
+   "title": null,
+   "rows": [
+    {
+     "title": "Split attention",
+     "sub": "3% of logged time",
+     "value": "30m",
+     "c": "#B4542A",
+     "mark": "#B4542A"
+    }
+   ]
+  },
+  {
+   "title": "Your favorite combo",
+   "rows": [
+    {
+     "title": "Kain + Scroll",
+     "sub": null,
+     "value": "30m",
+     "c": "#D14B4B",
+     "mark": "#D14B4B"
+    },
+    {
+     "title": "Side projects + Scroll",
+     "sub": null,
+     "value": "0m",
+     "c": "#D14B4B",
+     "mark": "#D14B4B"
+    }
+   ]
+  }
+ ],
+ "note": null
+}

@@ -1,0 +1,28 @@
+{
+ "api": 1,
+ "lang": "fil",
+ "theme": "auto",
+ "tab": "now",
+ "badge": 42,
+ "signedIn": true,
+ "web": null,
+ "sync": null,
+ "tabs": [
+  {
+   "id": "now",
+   "t": "Ngayon"
+  },
+  {
+   "id": "gaps",
+   "t": "Gaps"
+  },
+  {
+   "id": "week",
+   "t": "Stats"
+  },
+  {
+   "id": "settings",
+   "t": "Settings"
+  }
+ ]
+}
