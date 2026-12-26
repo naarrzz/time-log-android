@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var cover: Cover
     private lateinit var opening: Opening
     private lateinit var root: View
+    private lateinit var look: PageLook
     private var pageReady = false
     private var toSave: String? = null
     /** The look picked in Settings. Null: it follows the phone. */
@@ -86,7 +87,7 @@ class MainActivity : ComponentActivity() {
         override fun handleOnBackPressed() {
             if (web.canGoBack()) return web.goBack()   // from a page like Privacy
             if (!pageReady) { moveTaskToBack(true); return }
-            web.evaluateJavascript("!!(window.timeLogBack && timeLogBack())") { if (it != "true") moveTaskToBack(true) }
+            web.evaluateJavascript("!!(window.timeLogLook && timeLogLook.back() || window.timeLogBack && timeLogBack())") { if (it != "true") moveTaskToBack(true) }
         }
     }
 
@@ -96,17 +97,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Keep the page out from under the status bar, nav bar, cutout and keyboard.
         root = findViewById(R.id.root)
         web = findViewById(R.id.web)
         cover = Cover(findViewById(R.id.cover), getSystemService(ConnectivityManager::class.java)) { load() }
         opening = Opening(web, cover, known = Store.load(this) != null)
+        look = PageLook(root, web)
         paint(getColor(R.color.page))
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
-            )
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        // The page never hears of these from Android itself: newer WebViews tell it and older ones don't (PageLook does).
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            look.insets(insets)
             WindowInsetsCompat.CONSUMED
         }
 
@@ -210,7 +209,12 @@ class MainActivity : ComponentActivity() {
                 // The page may have left a tap out (a deleted tile, say), and then has nothing new to report by itself.
                 evaluate("if (window.timeLogAction) window.timeLogAction('refresh');")
             }
-            msg.has("here") -> if (!AddressMove.isEmptyPage(web.url)) opening.here()   // sent as soon as the page's first script runs
+            msg.has("here") -> {   // sent as soon as the page's first script runs
+                look.tell()
+                if (!AddressMove.isEmptyPage(web.url)) opening.here()
+            }
+            msg.has("look") -> look.page(msg.optBoolean("look"))
+            msg.has("haptic") -> look.haptic(msg.optString("haptic"))
             msg.has("ui") -> {   // Android keeps the page's own tab bar, so only its color matters here
                 val ui = msg.optJSONObject("ui") ?: return
                 pageColor = ui.optString("bg").takeIf { COLOR.matches(it) }?.let(Color::parseColor)
@@ -253,6 +257,7 @@ class MainActivity : ComponentActivity() {
                 if (mainFrame && !isDestroyed) message.data?.let(::receive)
             }
             WebViewCompat.addDocumentStartJavaScript(web, "window.timeLogSendsTaps = true; TimeLogAndroid.postMessage('{\"here\":true}');", origins)
+            look.add(origins)
         } else web.addJavascriptInterface(OldBridge(), "TimeLogAndroid")   // a very old WebView: no saving taps by itself
     }
 

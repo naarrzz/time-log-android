@@ -1,0 +1,63 @@
+/* What makes the page look like the iPhone app: its font, its tab bar and its long press menu. The page itself is the same on
+   both. PageLook.kt adds this to the page; __INTER__ is the font. Sizes are measured from the iPhone app. */
+
+/* Inter is the closest free font to the iPhone's, which may only be used on Apple's devices. That one draws its letters a bit
+   smaller, and spaces small and bold text wider. */
+@font-face { font-family: "TL Text"; src: url(data:font/ttf;base64,__INTER__); font-weight: 100 900; size-adjust: 97%; }
+@font-face { font-family: "TL Title"; src: url(data:font/ttf;base64,__INTER__); font-weight: 100 900; size-adjust: 98.5%; }
+:root { --body: "TL Text", system-ui, sans-serif !important; --display: "TL Title", system-ui, sans-serif !important; }
+input, textarea, select, button { font-family: var(--body); }
+.btn { letter-spacing: .009em; }
+.tile .t { letter-spacing: -.006em; }   /* "Tulog/Pahinga" just fits on one line, as it does there */
+.tile .d { letter-spacing: .016em; }
+header.top h1 { font-variation-settings: "opsz" 32; letter-spacing: -.011em; }
+.live .cat, .ask, .card h2, .sheet h3, .insight { font-variation-settings: "opsz" 32; letter-spacing: .004em; }
+.live .timer { font-variation-settings: "opsz" 32; letter-spacing: -.004em; }
+.gap-q, .login h1, .quiz h1 { font-variation-settings: "opsz" 32; letter-spacing: -.008em; }
+.android .tile { font-size: 15px; }
+
+/* Nothing selects like text on a web page, except in fields. */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; }
+
+/* The tab bar: as wide as the screen, 21 from its edges, 62 tall. */
+@media not all and (min-width: 740px) and (orientation: landscape) {
+  nav.tabs { bottom: var(--bar-bottom, 21px); padding: 0 21px; }
+  nav.tabs .in { width: min(480px, 100%); height: 62px; padding: 4px 11px; border-radius: 31px; }
+  .tab-glass, .tab-lens { top: 4px; bottom: 4px; left: 4px; width: calc((100% - 22px) / 4 + 14px); translate: calc(var(--i, 0) * (100% - 14px)) 0; }
+  @supports (backdrop-filter: blur(1px)) {
+    nav.tabs .in { background: linear-gradient(to bottom, var(--glass-sheen), transparent 38%), color-mix(in srgb, var(--surface) 72%, transparent); }
+  }
+  .tab-glass { border-radius: 27px; box-shadow: none; }
+  /* the page counts a finger's way for its own, narrower bar */
+  .dragging .tab-glass, .lens .tab-lens { translate: calc(var(--x, 0px) * .967) 0; }
+  .tab-lens-row { left: 18px; width: calc((100% - 36px) * 4); font: 600 10px var(--body); letter-spacing: .03em; }
+  .lens .tab-lens-row { translate: calc(var(--x, 0px) * -.967) 0; }
+  nav.tabs button { color: var(--ink); font: 600 10px var(--body); letter-spacing: .03em; padding: 0 0 1px; gap: 2px; justify-content: center; }
+  nav.tabs button.on, .tab-lens-row { color: #0088FF; }
+  nav.tabs .in.dragging button { color: var(--ink); }
+  nav.tabs svg { width: 28px; height: 28px; }
+  nav.tabs .badge { top: 2px; left: calc(50% + 9px); font: 500 11.5px/18px var(--body); min-width: 18px; padding: 0 5px; }
+  .app { padding-bottom: calc(var(--bar-bottom, 21px) + 86px); }
+  .toast { bottom: calc(var(--bar-bottom, 21px) + 74px); }
+}
+
+/* The long press menu: the row or tile lifts, the rest dims, and the choices sit on glass beside it. */
+#tl-menu { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .2); animation: tl-dim .2s ease-out; touch-action: none; }
+#tl-menu .lift { position: fixed; margin: 0; pointer-events: none; animation: tl-lift .32s cubic-bezier(.3, 1.5, .5, 1) both; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .28)); }
+#tl-menu .lift > * { width: 100%; height: 100%; margin: 0; transform: none; animation: none; }
+#tl-menu .lift.row-lift { background: var(--surface); border-radius: 16px; padding: 0 12px; }
+#tl-menu .list { position: fixed; width: 250px; padding: 10px 0; border-radius: 34px; color: var(--ink); overflow: hidden; animation: tl-open .34s cubic-bezier(.3, 1.35, .5, 1) both;
+  background: linear-gradient(to bottom, var(--glass-sheen), transparent 45%), color-mix(in srgb, var(--surface) 46%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(190%); backdrop-filter: blur(20px) saturate(190%);
+  box-shadow: inset 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-top), 0 12px 40px rgba(0, 0, 0, .22); }
+#tl-menu button { appearance: none; border: 0; background: none; color: inherit; width: 100%; height: 42px; padding: 0 20px 0 27px; display: flex; align-items: center; gap: 14px;
+  font: 400 17px var(--body); letter-spacing: -.006em; text-align: left; white-space: nowrap; }
+#tl-menu button.over, #tl-menu button:active { background: var(--fill); }
+#tl-menu button.red { color: var(--warn); }
+#tl-menu button svg { width: 24px; height: 24px; flex: none; }
+#tl-menu.gone { opacity: 0; transition: opacity .16s ease-out; pointer-events: none; }
+@keyframes tl-dim { from { background: transparent; } }
+@keyframes tl-lift { from { scale: .96; } to { scale: 1.03; } }
+@keyframes tl-open { from { scale: .3; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tl-menu, #tl-menu .lift, #tl-menu .list { animation: none; } }
