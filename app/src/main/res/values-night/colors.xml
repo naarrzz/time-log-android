@@ -1,7 +1,10 @@
 <resources>
-    <color name="page">#000000</color>
-    <color name="widget_bg">#1C1C1E</color>
-    <color name="widget_text">#FFFFFF</color>
-    <color name="widget_text_2">#98989F</color>
-    <color name="soft">#2C2C2E</color>
+    <color name="page">#0F1413</color>
+    <color name="widget_bg">#1A2220</color>
+    <color name="widget_text">#F7F5EB</color>
+    <color name="widget_text_2">#A3AEA8</color>
+    <color name="soft">#2F3835</color>
+    <color name="accent">#FF9A62</color>
+    <color name="btn">#F7F5EB</color>
+    <color name="btn_ink">#16201D</color>
 </resources>

@@ -1,8 +1,12 @@
 <resources>
-    <color name="page">#F2F2F7</color>
+    <color name="page">#F7F5EB</color>
     <color name="widget_bg">#FFFFFF</color>
-    <color name="widget_text">#000000</color>
-    <color name="widget_text_2">#6C6C70</color>
+    <color name="widget_text">#16201D</color>
+    <color name="widget_text_2">#55605A</color>
     <color name="icon_bg">#121513</color>
-    <color name="soft">#EFEFF4</color>
+    <color name="soft">#EBECEA</color>
+    <!-- The one accent, and filled buttons. The same as the page's, light and dark. -->
+    <color name="accent">#AB3B0B</color>
+    <color name="btn">#16201D</color>
+    <color name="btn_ink">#F7F5EB</color>
 </resources>

@@ -14,7 +14,7 @@ header.top h1 { font-variation-settings: "opsz" 32; letter-spacing: -.011em; }
 .live .cat, .ask, .card h2, .sheet h3, .insight { font-variation-settings: "opsz" 32; letter-spacing: .004em; }
 .live .timer { font-variation-settings: "opsz" 32; letter-spacing: -.004em; }
 .gap-q, .login h1, .quiz h1 { font-variation-settings: "opsz" 32; letter-spacing: -.008em; }
-.android .tile { font-size: 15px; }
+.android .tile { font-size: 14px; }
 
 /* Nothing selects like text on a web page, except in fields. */
 body { -webkit-user-select: none; user-select: none; }
@@ -44,7 +44,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
   .tab-lens-row { left: 18px; width: calc((100% - 36px) * 4); font: 600 10px var(--body); letter-spacing: .03em; }
   .lens .tab-lens-row { translate: calc(var(--x, 0px) * -.967) 0; }
   nav.tabs button { color: var(--ink); font: 600 10px var(--body); letter-spacing: .03em; padding: 0 0 1px; gap: 2px; justify-content: center; }
-  nav.tabs button.on, .tab-lens-row { color: #0088FF; }
+  nav.tabs button.on, .tab-lens-row { color: var(--accent); }
   nav.tabs .in.dragging button { color: var(--ink); }
   nav.tabs svg { width: 28px; height: 28px; }
   nav.tabs .badge { top: 2px; left: calc(50% + 9px); font: 500 11.5px/18px var(--body); min-width: 18px; padding: 0 5px; }
@@ -60,7 +60,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 #tl-menu .list { position: fixed; width: 250px; padding: 10px 0; border-radius: 34px; color: var(--ink); overflow: hidden; }
 #tl-menu .list, .tl-glass { animation: tl-open .34s cubic-bezier(.3, 1.35, .5, 1) both;
   background: linear-gradient(to bottom, var(--glass-sheen), transparent 45%), color-mix(in srgb, var(--surface) 46%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(190%); backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(var(--glass-sat, 190%)); backdrop-filter: blur(20px) saturate(var(--glass-sat, 190%));
   box-shadow: inset 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-top), 0 12px 40px rgba(0, 0, 0, .22); }
 #tl-menu button { appearance: none; border: 0; background: none; color: inherit; width: 100%; height: 42px; padding: 0 20px 0 27px; display: flex; align-items: center; gap: 14px;
   font: 400 17px var(--body); letter-spacing: -.006em; text-align: left; white-space: nowrap; }
@@ -85,7 +85,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
 #tl-pick button { appearance: none; border: 0; background: none; color: inherit; padding: 0; font: 400 17px var(--body); }
 #tl-pick .foot { position: absolute; left: 20px; right: 20px; bottom: 12px; display: flex; justify-content: space-between; }
 #tl-pick .undo { height: 48px; padding: 0 17px; border-radius: 24px; background: color-mix(in srgb, var(--surface) 40%, transparent); box-shadow: inset 0 0 0 .5px var(--glass-edge), 0 0 0 .5px rgba(0, 0, 0, .1); }
-#tl-pick .ok { width: 48px; height: 48px; border-radius: 24px; background: #0088FF; color: #fff; display: grid; place-items: center; }
+#tl-pick .ok { width: 48px; height: 48px; border-radius: 24px; background: var(--btn, var(--accent)); color: var(--btn-ink, #fff); display: grid; place-items: center; }
 #tl-pick .ok svg { width: 26px; height: 26px; }
 #tl-pick .undo:active, #tl-pick .ok:active { opacity: .7; }
 #tl-pick .wheels { position: absolute; left: 0; right: 0; top: 23px; height: 192px; display: flex; justify-content: center; }
@@ -103,5 +103,5 @@ input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
 #tl-pick .days { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
 #tl-pick .days span { font: 600 12.5px/40px var(--body); height: 38px; color: var(--ink-soft); opacity: .75; }
 #tl-pick .days button { width: 44px; height: 44px; border-radius: 22px; font-size: 20px; letter-spacing: -.02em; margin: 0 0 2px; }
-#tl-pick .days .today { color: #0088FF; }
-#tl-pick .days .on { background: #0088FF; color: #fff; font-weight: 600; }
+#tl-pick .days .today { color: var(--accent); }
+#tl-pick .days .on { background: var(--btn, var(--accent)); color: var(--btn-ink, #fff); font-weight: 600; }

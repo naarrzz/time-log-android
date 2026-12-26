@@ -77,7 +77,7 @@
                 android:paddingHorizontal="28dp"
                 android:text="@string/retry"
                 android:fontFamily="@font/inter"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/btn_ink"
                 android:textSize="16.5sp" />
         </LinearLayout>
     </LinearLayout>
