@@ -49,7 +49,12 @@ import androidx.compose.ui.unit.dp
 
 /** What every screen needs: the page, and what opens over the screens. */
 @Stable
-internal class Shell(val page: Page, val menu: MenuHost, val picks: PickHost) { val row = OpenRow() }
+internal class Shell(val page: Page, val menu: MenuHost, val picks: PickHost) {
+    val row = OpenRow()
+    /** Where each screen is scrolled to, also while the page shows over it. */
+    val lists = TABS.associateWith { LazyListState() }
+    var opened = 0; var toTop = 0
+}
 
 /** A screen's name, and a line under it. */
 @Composable

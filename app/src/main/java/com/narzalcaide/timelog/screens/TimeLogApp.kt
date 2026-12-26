@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -113,13 +112,13 @@ internal fun TimeLogApp(page: Page, cover: (Float) -> Unit) {
 private fun Screens(u: Shell) {
     val c = LocalLook.current; val page = u.page
     val app = page.app ?: return
-    val lists = TABS.associateWith { rememberLazyListState() }
+    val lists = u.lists
     val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
     val typing = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
     val layer = rememberGraphicsLayer()
     val glass = remember(layer) { Backdrop(layer) }
-    LaunchedEffect(page.toTop) { if (page.toTop > 0) lists[page.tab]?.animateScrollToItem(0) }
-    LaunchedEffect(page.opened) { if (page.tab != "now") lists[page.tab]?.scrollToItem(0) }
+    LaunchedEffect(page.toTop) { if (page.toTop != u.toTop) { u.toTop = page.toTop; lists[page.tab]?.animateScrollToItem(0) } }
+    LaunchedEffect(page.opened) { if (page.opened != u.opened) { u.opened = page.opened; lists[page.tab]?.scrollToItem(0) } }   // a tab opens at its top, like the page's
     glass.moves = { lists[page.tab]?.let { it.firstVisibleItemIndex; it.firstVisibleItemScrollOffset }; page.now; page.gaps; page.week; page.settings }
     BackHandler(page.tab != "now") { page.pick("now") }
 

@@ -115,7 +115,7 @@ internal fun Modifier.press(shape: Shape = CircleShape, to: Float = .96f, fade: 
     val down by src.collectIsPressedAsState()
     val k = animateFloatAsState(if (down) 1f else 0f, Motion.snap(.001f), label = "press")
     return graphicsLayer { val p = k.value; scaleX = 1f - (1f - to) * p; scaleY = scaleX; alpha = (if (enabled) 1f else .35f) * (1f - fade * p).coerceIn(0f, 1f) }
-        .clip(shape).clickable(src, null, enabled, label, role, onClick = onClick)
+        .clip(shape).then(if (label == null) Modifier else Modifier.semantics { contentDescription = label }).clickable(src, null, enabled, null, role, onClick = onClick)
 }
 
 /** What a long press opens: the choices, and a copy of what was held to lift out of the page (HoldMenu.kt). */

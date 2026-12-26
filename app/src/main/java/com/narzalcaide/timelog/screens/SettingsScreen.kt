@@ -53,7 +53,7 @@ internal fun SettingsScreen(u: Shell, m: SettingsModel, list: LazyListState) {
                                     "sched" -> page.open(Sheet.Scheds)
                                     "looks" -> page.open(Sheet.Looks)
                                     "lang" -> page.open(Sheet.Lang)
-                                    else -> page.go("web", "v" to r.id)
+                                    else -> page.openOwn(r.id)
                                 }
                             }.fillMaxWidth().heightIn(min = 52.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                                 if (r.danger) T(r.text, 16f, 400, c.warn, Modifier.weight(1f))

@@ -123,7 +123,7 @@ private fun TilesEdit(u: Shell, o: OpenSheet, m: TilesModel) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Btn(t["add", "+ Add tile"]) {
                     val d = Draft("new-${list.size}", "", m.colors.firstOrNull { x -> list.none { !it.hidden && it.c.equals(x, true) } } ?: m.fresh, false, emptyList(), false, true)
-                    list.add(d); open = d.id; newest = d.id; wrong = ""
+                    list.add(d); open = null; newest = d.id; wrong = ""
                 }
                 Box(Modifier.weight(1f))
                 Btn(t["cancel", "Cancel"]) { o.closing = true }

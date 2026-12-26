@@ -130,6 +130,10 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
         if (t in TABS && t != tab && t != sent) show(t)   // the page went there by itself
         if (t == sent) sent = null
         if (own != null) { sheets.clear(); toast = null }
+        if (own == "login") {   // someone signed out: nothing of theirs shows for whoever comes next
+            now = null; gaps = null; week = null; settings = null; tab = "now"; day = null; mode = "week"; off = 0; who = null
+            loaders.forEach { it.stop() }
+        }
         check()
         if (api >= NEEDS && own == null && was != null) refresh()
     }
@@ -305,6 +309,9 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     suspend fun startAt(at: Long): String? = timed(act("startAt", args("at" to at)))
     private fun timed(r: Answer): String? { loaderOf(tab).load(); return if (r.ok) null else r.error }
     fun toastHide() { scope.launch { act("toastHide") } }
+
+    /** One of the page's own screens (Settings). Privacy is a page of its own: opened from here, Back comes back from it; opened by a script, the WebView skips it. */
+    fun openOwn(id: String) = if (id == "privacy") web.loadUrl("${BuildConfig.SITE}/privacy.html?lang=${if (en) "en" else "fil"}") else go("web", "v" to id)
 
     /** Start, or stop the one running. The tile changes before the page has answered. */
     fun tap(cat: String) {

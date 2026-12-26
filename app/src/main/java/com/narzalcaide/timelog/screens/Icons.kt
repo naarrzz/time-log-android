@@ -67,7 +67,7 @@ internal enum class Ic(vararg val inks: Ink) {
         val tabs = mapOf("now" to Now, "gaps" to Gaps, "week" to Week, "settings" to Settings)
         fun setting(id: String) = when (id) {
             "goals" -> Goals; "sched", "schedule", "schedules" -> Sched; "share", "sharing" -> Share; "looks", "theme" -> Looks; "lang", "language" -> Lang; "shortcuts" -> Shortcuts
-            "watch" -> Watch; "backup" -> Backup; "restore" -> Restore; "privacy" -> Lock; "login", "signin" -> Person; else -> Dots
+            "watch" -> Watch; "backup" -> Backup; "restore" -> Restore; "privacy" -> Lock; "signout", "login" -> Person; else -> Dots
         }
     }
 }

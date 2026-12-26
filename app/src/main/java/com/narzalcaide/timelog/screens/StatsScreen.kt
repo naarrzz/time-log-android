@@ -47,7 +47,7 @@ import kotlin.math.abs
 @Composable
 internal fun StatsScreen(u: Shell, m: WeekModel, list: LazyListState) {
     val t = m.t; val page = u.page; val mine = m.whoOn == null
-    val sweep = remember { Animatable(1f) }
+    val sweep = remember { Animatable(0f) }
     LaunchedEffect(page.opened, m.mode) { sweep.snapTo(0f); sweep.animateTo(1f, tween(450, easing = LinearOutSlowInEasing)) }
     val part = { sweep.value }
     Screen(list) {

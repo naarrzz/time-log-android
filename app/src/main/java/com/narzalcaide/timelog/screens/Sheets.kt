@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -97,6 +100,7 @@ internal fun SheetHost(u: Shell) = u.page.sheets.forEach { o ->
 @Composable
 internal fun SheetFrame(u: Shell, o: OpenSheet, keep: Boolean = false, scroll: ScrollState = rememberScrollState(), foot: (@Composable () -> Unit)? = null, left: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalLook.current; val e = LocalEdges.current; val page = u.page
+    val low = if (WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp) 0.dp else e.bottom   // over the keyboard there's no bar to clear
     val scope = rememberCoroutineScope()
     val show = remember { Animatable(0f) }
     val pull = remember { Animatable(0f) }
@@ -133,11 +137,11 @@ internal fun SheetFrame(u: Shell, o: OpenSheet, keep: Boolean = false, scroll: S
             Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = minOf(maxHeight * .92f, maxHeight - e.top - 8.dp)).onSizeChanged { tall = it.height.coerceAtLeast(1) }
                 .graphicsLayer { translationY = (1f - show.value) * (size.height + 40f) + pull.value }.clip(shape).background(c.bg).pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } }.nestedScroll(drag),
         ) {
-            Column(Modifier.weight(1f, false).verticalScroll(scroll, overscrollEffect = null).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (foot == null) e.bottom + 24.dp else 14.dp), Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f, false).verticalScroll(scroll, overscrollEffect = null).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (foot == null) low + 24.dp else 14.dp), Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 5.dp).background(c.line, RoundedCornerShape(3.dp)))
                 content()
             }
-            if (foot != null) Column(Modifier.fillMaxWidth()) { Rule(); Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = e.bottom + 14.dp)) { foot() } }
+            if (foot != null) Column(Modifier.fillMaxWidth()) { Rule(); Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = low + 14.dp)) { foot() } }
         }
     }
 }
