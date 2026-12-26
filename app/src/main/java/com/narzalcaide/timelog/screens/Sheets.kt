@@ -158,6 +158,17 @@ internal fun Wrong(text: String) {
     if (text.isNotEmpty()) T(text, 13f, 400, LocalLook.current.warn, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
+/** What's wrong, if anything, over a sheet's buttons. */
+@Composable
+private fun Foot(wrong: String, t: Words, delete: (() -> Unit)?, cancel: () -> Unit, save: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Wrong(wrong)
+    Chips {
+        if (delete != null) Btn(t["del", "Delete"], danger = true, onClick = delete)
+        Btn(t["cancel", "Nvm"], onClick = cancel)
+        Btn(t["save", "Save"], primary = true, onClick = save)
+    }
+}
+
 /** A sheet's content, from the page. Until it's in, nothing shows; if it's gone, the sheet closes. */
 @Composable
 private fun <X> rememberSheet(u: Shell, o: OpenSheet, view: String, args: JSONObject, again: Int, read: (JSONObject, Boolean) -> X?): X? {
@@ -305,13 +316,7 @@ private fun AddSheet(u: Shell, o: OpenSheet, s: Sheet.Add) {
         }
     }
     SheetFrame(u, o, foot = {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Wrong(wrong)
-            Chips {
-                Btn(t["cancel", "Nvm"]) { o.closing = true }
-                Btn(t["save", "Save"], primary = true) { save() }
-            }
-        }
+        Foot(wrong, t, null, { o.closing = true }, ::save)
     }, left = { if (s.gap > 0) scope.launch { page.act("addStop"); page.reload() } }) {
         SheetTitle(title)
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
@@ -402,7 +407,9 @@ private fun GoalSheet(u: Shell, o: OpenSheet, s: Sheet.Goal) {
         val r = page.act("goalSave", json("id" to m.id, "cat" to cat, "kind" to kind, "per" to per, "times" to times, "hours" to hours.replace(',', '.').toDoubleOrNull()))
         if (r.ok) { page.reload(); o.closing = true } else wrong = r.error
     } }
-    SheetFrame(u, o) {
+    SheetFrame(u, o, foot = {
+        Foot(wrong, t, if (m.isNew || m.id == null) null else ({ page.go("goalDelete", "id" to m.id); o.closing = true }), { o.closing = true }, ::save)
+    }) {
         SheetTitle(t["title", "Goal o limit", "Goal or limit"])
         Part(t["tile", "Anong tile?", "Which tile?"]) { Chips { m.cats.forEach { x -> Chip(x.name, x.id == cat) { cat = x.id; wrong = "" } } } }
         Row { Seg(m.kinds, kind) { kind = it; wrong = "" } }
@@ -413,12 +420,6 @@ private fun GoalSheet(u: Shell, o: OpenSheet, s: Sheet.Goal) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             T(t["hours", "Ilang oras?", "How many hours?"], 13f, 400, LocalLook.current.soft)
             Field(hours, { x -> hours = x.filter { it.isDigit() || it == '.' || it == ',' }; wrong = "" }, "0", Modifier.width(100.dp), 5, KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), ::save)
-        }
-        Wrong(wrong)
-        Chips {
-            if (!m.isNew && m.id != null) Btn(t["del", "Delete"], danger = true) { page.go("goalDelete", "id" to m.id); o.closing = true }
-            Btn(t["cancel", "Nvm"]) { o.closing = true }
-            Btn(t["save", "Save"], primary = true) { save() }
         }
     }
 }
@@ -433,7 +434,15 @@ private fun SchedSheet(u: Shell, o: OpenSheet, s: Sheet.Sched) {
     var cat by remember { mutableStateOf(m.cat) }; var days by remember { mutableStateOf(m.days) }
     var start by remember { mutableIntStateOf(minute(m.start)) }; var end by remember { mutableIntStateOf(minute(m.end)) }
     var until by remember { mutableStateOf(m.until) }; var wrong by remember { mutableStateOf("") }
-    SheetFrame(u, o) {
+    fun save() {
+        scope.launch {
+            val r = page.act("schedSave", json("id" to m.id, "cat" to cat, "days" to JSONArray(days.toList()), "start" to hm(start), "end" to hm(end), "until" to until.ifEmpty { null }))
+            if (r.ok) { page.reload(); o.closing = true } else wrong = r.error
+        }
+    }
+    SheetFrame(u, o, foot = {
+        Foot(wrong, t, if (m.isNew || m.id == null) null else ({ page.go("schedDelete", "id" to m.id); o.closing = true }), { o.closing = true }, ::save)
+    }) {
         SheetTitle(t["title", "Schedule"])
         Part(t["tile", "Anong tile?", "Which tile?"]) { Chips { m.cats.forEach { x -> Chip(x.name, x.id == cat) { cat = x.id; wrong = "" } } } }
         Part(t["days", "Anong araw?", "Which days?"]) { Chips { m.dows.forEach { x -> val d = x.id.toIntOrNull() ?: return@forEach; Chip(x.text, d in days) { days = if (d in days) days - d else days + d; wrong = "" } } } }
@@ -449,17 +458,6 @@ private fun SchedSheet(u: Shell, o: OpenSheet, s: Sheet.Sched) {
                 Box(Modifier.onGloballyPositioned { box[0] = it.boundsInRoot() }.press(RoundedCornerShape(10.dp), .98f, label = label) { u.picks.open(Pick.Date(box[0], label, until, "", "") { until = it }) }
                     .background(c.surface).heightIn(min = 40.dp).widthIn(min = 132.dp).padding(horizontal = 12.dp), Alignment.CenterStart) { T(if (until.isEmpty()) "–" else dayText(until), 16f, 400, if (until.isEmpty()) c.soft else c.ink, digits = true, lines = 1) }
                 if (until.isNotEmpty()) RoundBtn(Ic.Close, page.words["del", "Burahin", "Delete"], 32.dp, 15f) { until = "" }
-            }
-        }
-        Wrong(wrong)
-        Chips {
-            if (!m.isNew && m.id != null) Btn(t["del", "Delete"], danger = true) { page.go("schedDelete", "id" to m.id); o.closing = true }
-            Btn(t["cancel", "Nvm"]) { o.closing = true }
-            Btn(t["save", "Save"], primary = true) {
-                scope.launch {
-                    val r = page.act("schedSave", json("id" to m.id, "cat" to cat, "days" to JSONArray(days.toList()), "start" to hm(start), "end" to hm(end), "until" to until.ifEmpty { null }))
-                    if (r.ok) { page.reload(); o.closing = true } else wrong = r.error
-                }
             }
         }
     }
