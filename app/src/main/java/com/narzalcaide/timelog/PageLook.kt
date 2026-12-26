@@ -28,7 +28,7 @@ internal class PageLook(private val root: View, private val web: WebView) {
         val res = web.resources
         val font = res.openRawResource(R.font.inter).use { Base64.encodeToString(it.readBytes(), Base64.NO_WRAP) }
         val css = res.text("look.css").replace("__INTER__", font)
-        WebViewCompat.addDocumentStartJavaScript(web, "window.__tlCss = ${JSONObject.quote(css)};\n${res.text("look.js")}", origins)
+        WebViewCompat.addDocumentStartJavaScript(web, "window.__tlCss = ${JSONObject.quote(css)};\n${res.text("look.js")}\n${res.text("pick.js")}", origins)
         web.setOnLongClickListener { longPress() }
     }
 

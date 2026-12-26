@@ -50,6 +50,9 @@
     post({ look: !!document.getElementById("tabs") });   // Time Log itself, not the privacy page
   });
 
+  var lang = function () { post({ lang: document.documentElement.lang === "en" ? "en" : "fil" }); };   // for "Sure" and "Wag na"
+  new MutationObserver(lang).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
   // ---------- long press ----------
   var open = null, rowOf = function (id) { return document.querySelector('a[href="#m-' + (+id) + '"]'); };
   function close(now) {
@@ -87,5 +90,5 @@
     document.body.appendChild(root);
     open = root;
   }
-  window.timeLogLook = { menu: menu, back: function () { return close(); } };
+  window.timeLogLook = { menu: menu, back: function () { return window.timeLogPick && timeLogPick.back() || close(); } };
 })();

@@ -20,6 +20,11 @@ header.top h1 { font-variation-settings: "opsz" 32; letter-spacing: -.011em; }
 body { -webkit-user-select: none; user-select: none; }
 input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; }
 
+/* What scrolls up behind the clock and battery blurs away. */
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--safe-top, 0px) + 10px); z-index: 9; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent), transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  -webkit-mask: linear-gradient(#000 45%, transparent); mask: linear-gradient(#000 45%, transparent); }
+
 /* The tab bar: as wide as the screen, 21 from its edges, 62 tall. */
 @media not all and (min-width: 740px) and (orientation: landscape) {
   nav.tabs { bottom: var(--bar-bottom, 21px); padding: 0 21px; }
@@ -47,7 +52,8 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; user-sel
 #tl-menu .lift { position: fixed; margin: 0; pointer-events: none; animation: tl-lift .32s cubic-bezier(.3, 1.5, .5, 1) both; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .28)); }
 #tl-menu .lift > * { width: 100%; height: 100%; margin: 0; transform: none; animation: none; }
 #tl-menu .lift.row-lift { background: var(--surface); border-radius: 16px; padding: 0 12px; }
-#tl-menu .list { position: fixed; width: 250px; padding: 10px 0; border-radius: 34px; color: var(--ink); overflow: hidden; animation: tl-open .34s cubic-bezier(.3, 1.35, .5, 1) both;
+#tl-menu .list { position: fixed; width: 250px; padding: 10px 0; border-radius: 34px; color: var(--ink); overflow: hidden; }
+#tl-menu .list, .tl-glass { animation: tl-open .34s cubic-bezier(.3, 1.35, .5, 1) both;
   background: linear-gradient(to bottom, var(--glass-sheen), transparent 45%), color-mix(in srgb, var(--surface) 46%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(190%); backdrop-filter: blur(20px) saturate(190%);
   box-shadow: inset 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-top), 0 12px 40px rgba(0, 0, 0, .22); }
@@ -56,8 +62,41 @@ input, textarea, select, [contenteditable] { -webkit-user-select: text; user-sel
 #tl-menu button.over, #tl-menu button:active { background: var(--fill); }
 #tl-menu button.red { color: var(--warn); }
 #tl-menu button svg { width: 24px; height: 24px; flex: none; }
-#tl-menu.gone { opacity: 0; transition: opacity .16s ease-out; pointer-events: none; }
+#tl-menu.gone, #tl-pick.gone { opacity: 0; transition: opacity .16s ease-out; pointer-events: none; }
 @keyframes tl-dim { from { background: transparent; } }
 @keyframes tl-lift { from { scale: .96; } to { scale: 1.03; } }
 @keyframes tl-open { from { scale: .3; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #tl-menu, #tl-menu .lift, #tl-menu .list { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #tl-menu, #tl-menu .lift, #tl-menu .list, .tl-glass { animation: none; } }
+
+/* Time and date fields are as wide as what's in them, without Android's arrow. */
+input[type="time"], input[type="date"] { -webkit-appearance: none; appearance: none; outline: none !important; }
+input[type="time"] { position: relative; width: 88px; text-align: center; letter-spacing: -.01em; padding-left: 0 !important; padding-right: 0 !important; }
+input[type="time"]::-webkit-date-and-time-value { flex: 1; margin: 0; padding: 0; text-align: center; overflow: visible; }   /* what an Android WebView calls its text */
+input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+
+/* The time wheels and the calendar (pick.js). */
+#tl-pick { position: fixed; inset: 0; z-index: 61; }
+#tl-pick .tl-glass { background-color: color-mix(in srgb, var(--surface) 30%, transparent); position: fixed; border-radius: 34px; color: var(--ink); overflow: hidden; }
+#tl-pick button { appearance: none; border: 0; background: none; color: inherit; padding: 0; font: 400 17px var(--body); }
+#tl-pick .foot { position: absolute; left: 20px; right: 20px; bottom: 12px; display: flex; justify-content: space-between; }
+#tl-pick .undo { height: 48px; padding: 0 17px; border-radius: 24px; background: color-mix(in srgb, var(--surface) 40%, transparent); box-shadow: inset 0 0 0 .5px var(--glass-edge), 0 0 0 .5px rgba(0, 0, 0, .1); }
+#tl-pick .ok { width: 48px; height: 48px; border-radius: 24px; background: #0088FF; color: #fff; display: grid; place-items: center; }
+#tl-pick .ok svg { width: 26px; height: 26px; }
+#tl-pick .undo:active, #tl-pick .ok:active { opacity: .7; }
+#tl-pick .wheels { position: absolute; left: 0; right: 0; top: 23px; height: 192px; display: flex; justify-content: center; }
+#tl-pick .wheels::before { content: ""; position: absolute; left: 9px; right: 9px; top: 79px; height: 34px; border-radius: 17px; background: var(--fill); }
+#tl-pick .wheel { width: 71px; height: 192px; padding: 80px 0; overflow-y: scroll; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; box-sizing: border-box; }
+#tl-pick .wheel::-webkit-scrollbar { display: none; }
+#tl-pick .wheel div { height: 32px; line-height: 32px; font-size: 22.5px; text-align: right; padding-right: 14px; scroll-snap-align: center; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+#tl-pick .wheel.p div { text-align: left; padding: 0 0 0 16px; }
+#tl-pick .cal { padding: 14px 7px 0; }
+#tl-pick .head { height: 42px; display: flex; align-items: center; padding: 0 0 0 14px; }
+#tl-pick .head b { flex: 1; font-size: 17px; font-weight: 600; }
+#tl-pick .head button { width: 46px; height: 42px; display: grid; place-items: center; }
+#tl-pick .head svg { width: 24px; height: 24px; }
+#tl-pick button:disabled { opacity: .3; }
+#tl-pick .days { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+#tl-pick .days span { font: 600 12.5px/40px var(--body); height: 38px; color: var(--ink-soft); opacity: .75; }
+#tl-pick .days button { width: 44px; height: 44px; border-radius: 22px; font-size: 20px; letter-spacing: -.02em; margin: 0 0 2px; }
+#tl-pick .days .today { color: #0088FF; }
+#tl-pick .days .on { background: #0088FF; color: #fff; font-weight: 600; }

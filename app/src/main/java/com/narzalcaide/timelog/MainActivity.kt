@@ -2,7 +2,6 @@ package com.narzalcaide.timelog
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -57,6 +56,7 @@ class MainActivity : ComponentActivity() {
     private var toSave: String? = null
     /** The look picked in Settings. Null: it follows the phone. */
     private var pageColor: Int? = null
+    private var english = false
     private var healTried = false
     private val queued = mutableListOf<String>()
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -214,6 +214,7 @@ class MainActivity : ComponentActivity() {
                 if (!AddressMove.isEmptyPage(web.url)) opening.here()
             }
             msg.has("look") -> look.page(msg.optBoolean("look"))
+            msg.has("lang") -> english = msg.optString("lang") == "en"
             msg.has("haptic") -> look.haptic(msg.optString("haptic"))
             msg.has("ui") -> {   // Android keeps the page's own tab bar, so only its color matters here
                 val ui = msg.optJSONObject("ui") ?: return
@@ -332,14 +333,7 @@ class MainActivity : ComponentActivity() {
 
         private fun ask(message: String, result: JsResult, cancel: Boolean): Boolean {
             if (isFinishing) return false
-            val dark = ColorUtils.calculateLuminance(pageColor ?: getColor(R.color.page)) <= .5
-            // The phone's own dialog look, light or dark like the page.
-            AlertDialog.Builder(this@MainActivity, if (dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
-                .apply { if (cancel) setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() } }
-                .setOnCancelListener { result.cancel() }
-                .show()
+            Ask.show(this@MainActivity, message, pageColor ?: getColor(R.color.page), english, cancel) { if (it) result.confirm() else result.cancel() }
             return true
         }
 

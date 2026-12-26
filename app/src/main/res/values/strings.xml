@@ -19,4 +19,9 @@
     <string name="preview_time" translatable="false">42:10</string>
     <string name="slow_title">Opening Time Log…</string>
     <string name="slow_text">Slow connection. Hang on.</string>
+    <!-- The same words as the iPhone app's. -->
+    <string name="sure">Sure</string>
+    <string name="wag_na">Wag na</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
 </resources>
