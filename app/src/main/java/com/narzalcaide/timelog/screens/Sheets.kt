@@ -60,6 +60,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -95,10 +96,10 @@ internal fun SheetHost(u: Shell) = u.page.sheets.forEach { o ->
 
 /**
  * A sheet from the bottom. Pull it down, tap beside it, or press Back to close it. [keep]: there are changes that would be lost,
- * so only its own buttons and Back do. [left]: it closed.
+ * so only its own buttons and Back do. [view]: the part that scrolls. [left]: it closed.
  */
 @Composable
-internal fun SheetFrame(u: Shell, o: OpenSheet, keep: Boolean = false, scroll: ScrollState = rememberScrollState(), foot: (@Composable () -> Unit)? = null, left: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+internal fun SheetFrame(u: Shell, o: OpenSheet, keep: Boolean = false, scroll: ScrollState = rememberScrollState(), foot: (@Composable () -> Unit)? = null, view: (LayoutCoordinates) -> Unit = {}, left: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalLook.current; val e = LocalEdges.current; val page = u.page
     val low = if (WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp) 0.dp else e.bottom   // over the keyboard there's no bar to clear
     val scope = rememberCoroutineScope()
@@ -137,7 +138,7 @@ internal fun SheetFrame(u: Shell, o: OpenSheet, keep: Boolean = false, scroll: S
             Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = minOf(maxHeight * .92f, maxHeight - e.top - 8.dp)).onSizeChanged { tall = it.height.coerceAtLeast(1) }
                 .graphicsLayer { translationY = (1f - show.value) * (size.height + 40f) + pull.value }.clip(shape).background(c.bg).pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } }.nestedScroll(drag),
         ) {
-            Column(Modifier.weight(1f, false).verticalScroll(scroll, overscrollEffect = null).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (foot == null) low + 24.dp else 14.dp), Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f, false).onGloballyPositioned { view(it) }.verticalScroll(scroll, overscrollEffect = null).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (foot == null) low + 24.dp else 14.dp), Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 5.dp).background(c.line, RoundedCornerShape(3.dp)))
                 content()
             }

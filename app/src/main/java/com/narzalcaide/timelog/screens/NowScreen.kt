@@ -303,8 +303,9 @@ private fun LogLine(u: Shell, x: LogRow, day: String, t: Words, open: OpenRow, r
 
 @Composable
 private fun PartnerLine(u: Shell, x: Partner, day: String, t: Words) {
-    val add = t["addTheirs", "Idagdag", "Add"]
-    Line(LocalLook.current.mark(x.cat), x.title, listOf(x.when_, x.who).filter(String::isNotEmpty).joinToString(" · "), if (x.mine) t["haveIt", "Nasa log mo na", "Already in your log"] else "", end = if (x.mine || x.end <= x.start) null else ({
-        Btn(add) { u.page.open(Sheet.Add(day, x.addCat, x.start, x.end)) }
-    }))
+    val add = t["addTheirs", "Idagdag", "Add"]; val c = LocalLook.current
+    Line(c.mark(x.cat), x.title, listOf(x.when_, x.who).filter(String::isNotEmpty).joinToString(" · "), end = {
+        if (x.mine) T(t["haveIt", "Nasa log mo na", "Already in your log"], 13f, 400, c.soft)
+        else if (x.end > x.start) Btn(add) { u.page.open(Sheet.Add(day, x.addCat, x.start, x.end)) }
+    })
 }

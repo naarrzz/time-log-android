@@ -84,7 +84,9 @@ private class Reorder(val scroll: ScrollState) {
     /** Goes up with each drop, so rows that slid aside start from their new places. */
     var turn by mutableIntStateOf(0)
     val tall = mutableStateMapOf<String, Int>()
-    var finger = 0f; var top = 0f; var bottom = 0f
+    var finger = 0f
+    /** The part of the sheet that scrolls. */
+    var view: LayoutCoordinates? = null
 }
 
 @Composable
@@ -117,7 +119,7 @@ private fun TilesEdit(u: Shell, o: OpenSheet, m: TilesModel) {
     }
     fun save() { focus.clearFocus(); scope.launch { val r = page.act("tilesSave", JSONObject().put("list", tilesJson(list.map { it.out() }))); if (r.ok) { page.reload(); o.closing = true } else wrong = r.error } }
 
-    SheetFrame(u, o, keep = changed, scroll = scroll, foot = {
+    SheetFrame(u, o, keep = changed, scroll = scroll, view = { order.view = it }, foot = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Wrong(wrong)
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -133,7 +135,7 @@ private fun TilesEdit(u: Shell, o: OpenSheet, m: TilesModel) {
     }) {
         SheetTitle(t["title", "Edit tiles"])
         Quiet(t["text", ""])
-        Column(Modifier.onGloballyPositioned { val b = it.parentLayoutCoordinates?.parentLayoutCoordinates?.boundsInRoot(); if (b != null) { order.top = b.top; order.bottom = b.bottom } }, Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             shown.forEachIndexed { i, d ->
                 key(d.id) {
                     TileRow(u, m, d, order, i, shown, gap, open == d.id, newest == d.id, { newest = null }, { open = if (open == d.id) null else d.id; wrong = "" }, { a, b -> move(a, b) }) { open = null }
@@ -206,11 +208,11 @@ private fun Modifier.dragHandle(order: Reorder, d: Draft, shown: List<Draft>, ga
             val tall = list.map { (order.tall[it.id] ?: 0) + gap }
             val tops = tall.runningFold(0f) { a, h -> a + h }
             val start = y(down); val scrolled = order.scroll.value
-            fun place() {   // the row's middle says where it goes
+            fun place() {   // a row gives way once half of it is covered
                 order.y = (order.finger - start + (order.scroll.value - scrolled)).coerceIn(-tops[from], tops[list.size] - tops[from] - tall[from])
-                val mid = tops[from] + tall[from] / 2 + order.y
+                val up = tops[from] + order.y; val low = up + tall[from]
                 var to = 0
-                list.indices.forEach { n -> if (n != from && tops[n] + tall[n] / 2 < mid) to++ }
+                list.indices.forEach { n -> if (n != from && tops[n] + tall[n] / 2 < if (n < from) up else low) to++ }
                 if (to != order.to) { order.to = to; buzz.tick() }
             }
             order.finger = start; order.y = 0f; order.to = from; order.from = from
@@ -218,7 +220,8 @@ private fun Modifier.dragHandle(order: Reorder, d: Draft, shown: List<Draft>, ga
             val run: Job = scope.launch {   // scrolls while the finger is near an end, and follows it every frame
                 while (true) {
                     withFrameNanos { }
-                    val up = order.top + edge - order.finger; val low = order.finger - (order.bottom - edge)
+                    val box = order.view?.takeIf { it.isAttached }?.boundsInRoot()
+                    val up = if (box == null) 0f else box.top + edge - order.finger; val low = if (box == null) 0f else order.finger - (box.bottom - edge)
                     val by = if (up > 0) -(up / 4).coerceAtMost(26f) else if (low > 0) (low / 4).coerceAtMost(26f) else 0f
                     if (by != 0f) order.scroll.scrollBy(by)
                     place()

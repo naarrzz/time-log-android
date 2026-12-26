@@ -86,7 +86,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -228,10 +230,15 @@ private fun androidx.compose.ui.layout.LayoutCoordinates.positionInParentX(): Fl
 
 // MARK: tiles
 
-/** How big a tile's name can be: a word too long for the tile shrinks a little rather than breaking in the middle, down to 12. */
-private fun fitName(m: TextMeasurer, name: String, size: Float, room: Float): Float {
+/** A tile's name. How big it can be: one with a word too long for the tile, or over three lines, shrinks a little rather than breaking in the middle, down to [least]. */
+private fun nameType(size: Float, color: Color = Color.Unspecified) = type(size, 600, color, spacing = -.006f, line = 1.15f, breaks = LineBreak.Simple)
+private fun fitName(m: TextMeasurer, name: String, size: Float, least: Float, room: Float): Float {
     var s = size
-    while (s > 12f && m.measure(name, type(s, 600, spacing = -.006f, line = 1.15f)).multiParagraph.intrinsics.minIntrinsicWidth > room) s -= .5f
+    while (s > least) {
+        val x = m.measure(name, nameType(s), constraints = Constraints(maxWidth = room.toInt().coerceAtLeast(1)))
+        if (x.multiParagraph.intrinsics.minIntrinsicWidth <= room && x.lineCount <= 3) break
+        s -= .5f
+    }
     return s
 }
 
@@ -259,10 +266,11 @@ internal fun TileFace(cat: Cat, dur: String, width: Dp, modifier: Modifier = Mod
     val m = rememberTextMeasurer(4)
     val room = with(LocalDensity.current) { (width - 20.dp).toPx() }
     val name = remember(cat.name) { cat.name.replace("/", "/\u200b") }
-    val size = remember(name, room) { fitName(m, name, 14f, room) }
+    val scale = LocalDensity.current.fontScale
+    val size = remember(name, room, scale) { fitName(m, name, 14f, if (scale > 1f) 12f / scale else 12f, room) }
     Box(modifier.clip(RoundedCornerShape(radius)).background(cat.tile).heightIn(min = tall).padding(10.dp)) {
         if (dur.isNotEmpty()) T(dur, 12f, 500, cat.on.copy(alpha = .85f), Modifier.align(Alignment.TopEnd), spacing = .016f, line = 1.15f, digits = true, lines = 1, wrap = false)
-        BasicText(name, Modifier.align(if (middle) Alignment.CenterStart else Alignment.BottomStart).padding(top = if (dur.isEmpty()) 0.dp else 17.dp), type(size, 600, cat.on, spacing = -.006f, line = 1.15f), overflow = TextOverflow.Ellipsis, maxLines = 3)
+        BasicText(name, Modifier.align(if (middle) Alignment.CenterStart else Alignment.BottomStart).padding(top = if (dur.isEmpty()) 0.dp else 17.dp), nameType(size, cat.on), overflow = TextOverflow.Clip)
     }
 }
 

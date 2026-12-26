@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -115,7 +116,7 @@ private fun TimeCard(u: Shell, m: WeekModel, sweep: () -> Float) {
             if (m.month != null) Month(m, m.month, sweep) { page.openDay(it) }
             else if (m.days.isNotEmpty()) {
                 WeekBars(m, hit, sweep, { if (m.whoOn == null) page.openDay(it) else day = if (day == it) null else it }) { hit = it; if (m.whoOn != null) day = it.first }
-                Row(Modifier.padding(horizontal = 40.dp)) { Axis(Modifier.padding(top = 2.dp)) }
+                Row(Modifier.padding(horizontal = margin() + 10.dp)) { Axis(Modifier.padding(top = 2.dp)) }
                 if (m.whoOn == null || hit != null) Picked(m, hit) { if (m.whoOn == null) page.openDay(it) else day = it }
             }
             if (m.note.isNotEmpty()) Quiet(m.note, Modifier.padding(top = 10.dp))
@@ -129,14 +130,19 @@ private fun TimeCard(u: Shell, m: WeekModel, sweep: () -> Float) {
     }
 }
 
+/** The room for a day's name and its hours beside its strip. It grows with the phone's text size. */
+@Composable
+private fun margin() = 30.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+
 /** Seven days as strips. Tap a color, or hold and slide to read along. A day's name opens that day. */
 @Composable
 private fun WeekBars(m: WeekModel, hit: Pair<String, Seg>?, sweep: () -> Float, onDay: (String) -> Unit, onHit: (Pair<String, Seg>) -> Unit) {
     val c = LocalLook.current
     val buzz = rememberBuzz()
     val days by rememberUpdatedState(m.days); val pick by rememberUpdatedState(onHit); val open by rememberUpdatedState(onDay); val was by rememberUpdatedState(hit)
-    Column(Modifier.pointerInput(Unit) {
-        val side = 40.dp.toPx(); val row = 30.dp.toPx()
+    val edge = margin()
+    Column(Modifier.pointerInput(edge) {
+        val side = (edge + 10.dp).toPx(); val row = 30.dp.toPx()
         fun at(p: Offset) {
             val d = days.getOrNull((p.y / row).toInt().coerceIn(0, days.lastIndex))?.takeIf { !it.off } ?: return
             val x = ((p.x - side) / (size.width - 2 * side)).coerceIn(0f, .9999f)
@@ -174,9 +180,9 @@ private fun WeekBars(m: WeekModel, hit: Pair<String, Seg>?, sweep: () -> Float, 
     }) {
         m.days.forEach { d ->
             Row(Modifier.fillMaxWidth().height(30.dp).semantics { contentDescription = "${d.label}, ${d.hours}" }, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-                T(d.title, 13f, 400, c.soft, Modifier.width(30.dp), lines = 1, wrap = false)
+                T(d.title, 13f, 400, c.soft, Modifier.width(edge), lines = 1, wrap = false)
                 DayBar(d.segs, Modifier.weight(1f), sweep = sweep, hit = hit?.takeIf { it.first == d.key }?.second)
-                T(d.hours, 13f, 400, c.soft, Modifier.width(30.dp), digits = true, align = TextAlign.End, lines = 1, wrap = false)
+                T(d.hours, 13f, 400, c.soft, Modifier.width(edge), digits = true, align = TextAlign.End, lines = 1, wrap = false)
             }
         }
     }
