@@ -27,12 +27,13 @@
 
   // The page fills the whole screen like on the iPhone. A WebView doesn't tell a page how much of it the status and
   // navigation bars cover (or does, depending on its version), so the app does, in --safe-*.
+  var full = false;   // the page makes room for the bars itself
   function dress() {
     if (!document.body) return false;   // the page's styles are complete once its body starts
     seek.disconnect();
     document.querySelectorAll("style").forEach(function (s) {
       var t = s.textContent, n = t.replace(/env\(\s*safe-area-inset-(top|right|bottom|left)[^)]*\)/g, "var(--safe-$1, 0px)");
-      if (n !== t) s.textContent = n;
+      if (n !== t) { s.textContent = n; full = true; }
     });
     var s = document.createElement("style");
     s.textContent = window.__tlCss; delete window.__tlCss;
@@ -47,7 +48,7 @@
       var tab = document.getElementById("tab-" + k); if (!tab) return;
       [tab.querySelector("svg"), document.querySelector("#tab-lens-row span:nth-child(" + (i + 1) + ") svg")].forEach(function (x) { if (x) x.innerHTML = TABS[k]; });
     });
-    post({ look: !!document.getElementById("tabs") });   // Time Log itself, not the privacy page
+    post({ look: full });
   });
 
   var lang = function () { post({ lang: document.documentElement.lang === "en" ? "en" : "fil" }); };   // for "Sure" and "Wag na"
@@ -90,5 +91,14 @@
     document.body.appendChild(root);
     open = root;
   }
+  // On a phone that's lagging, a hold can come in as a tap, and a tap on a tile starts it. The finger's own times tell.
+  var down = 0;
+  document.addEventListener("pointerdown", function (e) { down = e.timeStamp; }, true);
+  document.addEventListener("click", function (e) {
+    var a = e.isTrusted && e.detail && down && e.timeStamp - down > 450 && e.target.closest && e.target.closest('a[href^="#m-"]');
+    if (!a) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!open) menu(a.getAttribute("href").slice(3));
+  }, true);
   window.timeLogLook = { menu: menu, back: function () { return window.timeLogPick && timeLogPick.back() || close(); } };
 })();

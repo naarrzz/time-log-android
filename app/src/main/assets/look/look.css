@@ -6,7 +6,7 @@
 @font-face { font-family: "TL Text"; src: url(data:font/ttf;base64,__INTER__); font-weight: 100 900; size-adjust: 97%; }
 @font-face { font-family: "TL Title"; src: url(data:font/ttf;base64,__INTER__); font-weight: 100 900; size-adjust: 98.5%; }
 :root { --body: "TL Text", system-ui, sans-serif !important; --display: "TL Title", system-ui, sans-serif !important; }
-input, textarea, select, button { font-family: var(--body); }
+body, input, textarea, select, button { font-family: var(--body); }
 .btn { letter-spacing: .009em; }
 .tile .t { letter-spacing: -.006em; }   /* "Tulog/Pahinga" just fits on one line, as it does there */
 .tile .d { letter-spacing: .016em; }

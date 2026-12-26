@@ -21,7 +21,7 @@ internal fun TextView.weight(w: Int) { fontVariationSettings = "'wght' $w" }
  * run a script first keeps the page's own look.
  */
 internal class PageLook(private val root: View, private val web: WebView) {
-    /** The page is Time Log itself and has the look. Other pages (Privacy) don't know about the bars, so they stay between them. */
+    /** The page has the look and leaves room for the bars. One that doesn't stays between them. */
     private var on = false
     private var bars = Insets.NONE
     private var keyboard = 0
@@ -31,8 +31,8 @@ internal class PageLook(private val root: View, private val web: WebView) {
     fun add(origins: Set<String>) {
         val res = web.resources
         val font = res.openRawResource(R.font.inter).use { Base64.encodeToString(it.readBytes(), Base64.NO_WRAP) }
-        val css = res.text("look.css").replace("__INTER__", font)
-        WebViewCompat.addDocumentStartJavaScript(web, "window.__tlCss = ${JSONObject.quote(css)};\n${res.text("look.js")}\n${res.text("pick.js")}", origins)
+        val css = JSONObject.quote(res.text("look.css"))
+        WebViewCompat.addDocumentStartJavaScript(web, "window.__tlCss = $css.replaceAll('__INTER__', '$font');\n${res.text("look.js")}\n${res.text("pick.js")}", origins)
         web.setOnLongClickListener { longPress() }
     }
 

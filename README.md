@@ -22,7 +22,8 @@ Made-up logs, on the Android 16 emulator.
 
 <p>
 <img src="docs/screenshots/app.png" width="200" alt="The app with Gym running">
-<img src="docs/screenshots/widget.png" width="200" alt="The home screen widget with a timer and four tiles">
+<img src="docs/screenshots/menu.png" width="200" alt="Long press on a tile: Start, Kasabay or log it for earlier">
+<img src="docs/screenshots/widget.png" width="200" alt="The home screen widget with a timer, today's totals and four tiles">
 <img src="docs/screenshots/notification.png" width="200" alt="The running timer in the notification shade, with Stop">
 <img src="docs/screenshots/picker.png" width="200" alt="The tiles opened from Quick Settings, over the home screen">
 </p>
@@ -50,7 +51,7 @@ The site has two addresses, and on some networks one of them never answers. `Ope
 The page is the same one the iPhone app shows. `PageLook.kt` adds the three files in `app/src/main/assets/look` to it as it opens, so the page itself has nothing Android-only for this:
 
 - `look.css`: the font, the tab bar, the blur behind the clock.
-- `look.js`: the tab icons and the long press menu. The page says what's in the menu (`timeLogMenu`), as it does for the iPhone.
+- `look.js`: the tab icons and the long press menu, and the room the page leaves for the bars. The page says what's in the menu (`timeLogMenu`), as it does for the iPhone.
 - `pick.js`: time wheels and a calendar for the page's time and date fields.
 
 The page fills the whole screen. The app tells it how much the status and navigation bars cover (`--safe-top`, `--safe-bottom`, `--bar-bottom`), since not every WebView does. The page's questions ("Sure ka?") are `Ask.kt`.
