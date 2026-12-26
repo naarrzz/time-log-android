@@ -2,21 +2,27 @@
     <string name="app_name">Time Log</string>
     <string name="widget_name">Time Log timer</string>
     <string name="widget_description">Running tile, today\'s total and tile shortcuts</string>
-    <string name="widget_idle">Nothing running</string>
+    <string name="widget_idle">Wala kang ganap?</string>
+    <string name="widget_idle_2">Tap para pumili</string>
     <string name="widget_today">Today: %1$s</string>
     <string name="since">Since %1$s</string>
-    <string name="stop">Stop</string>
+    <string name="stop">Stop na</string>
     <string name="start_tile">Start %1$s</string>
     <string name="started_tile">%1$s started</string>
-    <string name="pick_title">What are you doing now?</string>
+    <string name="pick_title">So, anong ganap?</string>
     <string name="close">Close</string>
-    <string name="offline_title">Can\'t open Time Log</string>
-    <string name="offline_text">Check your internet. It opens by itself once you\'re back online.</string>
-    <string name="retry">Try again</string>
+    <string name="offline_title">Walang internet</string>
+    <string name="offline_text">Bubukas ang Time Log pagbalik ng internet. Naka-save pa rin ang mga tap mo sa widget.</string>
+    <string name="retry">Subukan ulit</string>
     <string name="backup_saved">Backup saved</string>
     <string name="backup_failed">Couldn\'t save the backup</string>
     <string name="preview_name">Gym · Push</string>
     <string name="preview_time" translatable="false">42:10</string>
-    <string name="slow_title">Opening Time Log…</string>
-    <string name="slow_text">Slow connection. Hang on.</string>
+    <string name="slow_title">Binubuksan ang Time Log…</string>
+    <string name="slow_text">Mabagal ang internet. Sandali lang.</string>
+    <!-- The same words as the iPhone app's. -->
+    <string name="sure">Sure</string>
+    <string name="wag_na">Wag na</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
 </resources>

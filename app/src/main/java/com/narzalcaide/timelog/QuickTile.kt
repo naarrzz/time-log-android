@@ -71,12 +71,13 @@ class PickActivity : Activity() {
         }
 
         val running = snap.running
-        findViewById<TextView>(R.id.pick_title).text = running?.title ?: getString(R.string.pick_title)
+        findViewById<TextView>(R.id.pick_title).run { weight(700); text = running?.title ?: getString(R.string.pick_title) }
         findViewById<Chronometer>(R.id.pick_chrono).apply {
             visibility = if (running == null) View.GONE else View.VISIBLE
             if (running != null) { base = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - running.start); start() }
         }
-        findViewById<View>(R.id.pick_stop).apply {
+        findViewById<TextView>(R.id.pick_stop).apply {
+            weight(600)
             visibility = if (running == null) View.GONE else View.VISIBLE
             setOnClickListener { Taps.stop(this@PickActivity); finish() }
         }
@@ -101,15 +102,16 @@ class PickActivity : Activity() {
         contentDescription = getString(R.string.start_tile, t.name)
         setTextColor(textColorOn(color))
         setTextAppearanceCompat()
-        gravity = Gravity.CENTER
-        minHeight = dp(60)
-        setPadding(dp(6), dp(8), dp(6), dp(8))
+        gravity = Gravity.BOTTOM or Gravity.START   // like the tiles in the app
+        minHeight = dp(72)
+        setPadding(dp(10), dp(10), dp(6), dp(10))
         setOnClickListener { Taps.start(this@PickActivity, t.id); finish() }
     }
 
     private fun TextView.setTextAppearanceCompat() {
-        textSize = 14f
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        textSize = 14.5f
+        typeface = resources.getFont(R.font.inter)
+        weight(600)
         maxLines = 2
         ellipsize = android.text.TextUtils.TruncateAt.END
     }

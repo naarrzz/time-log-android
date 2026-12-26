@@ -32,13 +32,18 @@ data class Snapshot(
     val gaps: Int,
     val day: String,
 ) {
-    // Today's total with the running log counted. Totals from an earlier day don't count.
-    fun todayTotalMs(now: Long = System.currentTimeMillis()): Long {
-        val sameDay = day == dayKey(now)
-        var sum = if (sameDay) today.sumOf { it.ms } else 0L
-        running?.let { sum += (now - maxOf(it.logStart, midnight(now))).coerceAtLeast(0) }
-        return sum
+    /** Today's totals with the running log counted, biggest first. Totals from an earlier day don't count. */
+    fun totals(now: Long = System.currentTimeMillis()): List<Total> {
+        val list = (if (day == dayKey(now)) today else emptyList()).toMutableList()
+        running?.let { r ->
+            val ms = (now - maxOf(r.logStart, midnight(now))).coerceAtLeast(0)
+            val i = list.indexOfFirst { it.id == r.id }
+            if (i >= 0) list[i] = list[i].copy(ms = list[i].ms + ms) else list += Total(r.id, r.name, r.color, ms)
+        }
+        return list.sortedByDescending { it.ms }
     }
+
+    fun todayTotalMs(now: Long = System.currentTimeMillis()): Long = totals(now).sumOf { it.ms }
 
     /**
      * This, with a tap the page may not know about yet. Unchanged if a newer log is running already or the tap changes nothing.
@@ -136,7 +141,7 @@ fun formatDuration(ms: Long): String {
     val minutes = (ms + 30_000) / 60_000
     val h = minutes / 60
     val m = minutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
+    return if (h > 0) "${h}h" + (if (m > 0) " ${m}m" else "") else "${m}m"
 }
 
 fun parseColor(hex: String): Int = try {
