@@ -1,8 +1,8 @@
 # Time Log Android
 
-A small native shell around the Time Log web app ([live](https://time.narzangelo.com/) · [source](https://github.com/naarrzz/time-log)). The web app still does all the logging. This adds what a browser tab can't:
+Time Log on Android, in Kotlin and Jetpack Compose. The web app ([live](https://time.narzangelo.com/) · [source](https://github.com/naarrzz/time-log)) runs hidden underneath and still does all the logging, syncing and translating; the app draws the screens from it and adds what a browser tab can't:
 
-- **Looks and feels like the iPhone app:** the glass tab bar, long press menus, time wheels, calendar and pop ups, and the page behind the status bar.
+- **Its own screens:** Ngayon, Gaps, Stats and Settings, with smooth swipes, long press menus, time wheels, drag to reorder tiles, and the iPhone app's look.
 - **Start a tile without opening the app:** from the widget, Quick Settings, or a long press on the app icon. The tap keeps its time and is saved to your account right away. With no internet it waits and goes in by itself later, in order.
 - **Live notification:** the running tile with a ticking timer, its color, and Stop, also on the lock screen. On Android 16 it asks to be a Live Update (a chip in the status bar).
 - **Home screen widget:** running tile and timer, today's biggest totals, and 4 tiles you'd likely start next. Made small, it's only the timer on the tile's color.
@@ -49,8 +49,19 @@ Other messages: `{ui: {bg, scheme}}` colors the bars, `{haptic}` is a small vibr
 
 The site has two addresses, and on some networks one of them never answers. `Opening.kt` and `Relay.kt` get past that; `Cover.kt` shows the logo, or "Walang internet", meanwhile.
 
-## How it gets the iPhone app's look
-The page is the same one the iPhone app shows. `PageLook.kt` adds the three files in `app/src/main/assets/look` to it as it opens, so the page itself has nothing Android-only for this:
+## The app's own screens
+`NativeScreens.kt` puts them over the page, and `screens/` draws them. They never read or write logs themselves: the page is asked for everything, and its rules, saves and words are the only ones.
+
+- `window.timeLogModel(view, args)` gives what's on a screen as JSON. All of it is read in `Models.kt`, leniently: a field that's missing or odd never breaks a screen.
+- `window.timeLogDo(op, args)` does what a tap there does, and says what went wrong or what to ask first.
+- The page says `{changed}` when something did, `{toast}` for its short messages, and `{ui: {web}}` when it has something of its own open: login, setup, sharing, restore, reset, delete account, watch pairing. The screens step aside for those.
+
+`Page.kt` holds what the page said last. A tap on a tile shows at once, before the page has answered.
+
+**The way back:** a page without `timeLogNativeApi`, or a model that can't be read, shows the page itself, as in 0.4.1. So does a tablet or phone held sideways, for the page's two columns.
+
+## How the page gets the iPhone app's look
+For when the page shows. `PageLook.kt` adds the three files in `app/src/main/assets/look` to it as it opens, so the page itself has nothing Android-only for this:
 
 - `look.css`: the font, the tab bar, the blur behind the clock.
 - `look.js`: the tab icons and the long press menu, and the room the page leaves for the bars. The page says what's in the menu (`timeLogMenu`), as it does for the iPhone.
