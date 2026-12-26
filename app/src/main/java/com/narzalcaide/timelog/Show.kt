@@ -12,14 +12,19 @@ import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.service.quicksettings.TileService
+import androidx.annotation.WorkerThread
+import java.util.concurrent.Executors
 
 /** Everything outside the app that shows what's running, always updated together so none of them disagrees. */
 object Show {
+    private val background = Executors.newSingleThreadExecutor()   // one, so the newest always comes last
+
     fun all(context: Context, snap: Snapshot?) {
         LiveNotification.sync(context, snap)
         Alerts.schedule(context, snap)
         TimerWidget.updateAll(context)
-        Shortcuts.update(context, snap)
+        val app = context.applicationContext
+        background.execute { Shortcuts.update(app, snap) }   // slower, and nobody is looking at them right after a tap
         try {
             TileService.requestListeningState(context, ComponentName(context, QuickTile::class.java))
         } catch (_: RuntimeException) {
@@ -32,7 +37,7 @@ object Show {
 object Shortcuts {
     private const val COUNT = 4   // what launchers have room for
 
-    fun update(context: Context, snap: Snapshot?) {
+    @WorkerThread fun update(context: Context, snap: Snapshot?) {
         val sm = context.getSystemService(ShortcutManager::class.java) ?: return
         val tiles = snap?.shortcuts(minOf(COUNT, sm.maxShortcutCountPerActivity)).orEmpty()
         // Android limits how often this can change from the background, so only when it's different.
