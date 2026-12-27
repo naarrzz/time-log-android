@@ -1,8 +1,10 @@
 package com.narzalcaide.timelog
 
-import android.app.Activity
-
 /** Play Store version: Google Play does the updates, so there is nothing to check or install here. */
+@Suppress("UNUSED_PARAMETER")
 object Updater {
-    fun checkInBackground(@Suppress("UNUSED_PARAMETER") activity: Activity) = Unit
+    const val AVAILABLE = false
+    fun opened() = Unit
+    fun checkInBackground(activity: MainActivity) = Unit
+    fun checkNow(activity: MainActivity) = Unit
 }

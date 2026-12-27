@@ -84,6 +84,8 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew testSiteDebugUnitTest lintSiteR
 
 The APK for GitHub Releases lands in `app/build/outputs/apk/site/release/app-site-release.apk`. The Google Play bundle is `bundlePlayRelease`: see [docs/play-store.md](docs/play-store.md).
 
+A release has two files: the APK as **TimeLog.apk**, and **changes.json**, which the update popup reads for what's new. Add the new version to [changes.json](changes.json) first, in both languages; a test checks that it's there.
+
 **Testing:** debug builds never touch the real site. They're a separate app that opens `http://localhost:8321/fake.html`, a copy of the page with a fake backend and made-up data. Run `devtools/dev_server.mjs` from the iPhone app's repo, then `adb reverse tcp:8321 tcp:8321`.
 
 ## Put it on your phone (sideload)
@@ -107,7 +109,7 @@ No computer, cable, USB debugging or Developer options needed. Everything happen
 <img src="docs/sideload/8-notifications.png" width="180" alt="Allow Time Log to send notifications">
 </p>
 
-**Updates (v0.3.0 and up):** the app checks GitHub Releases when you open it, at most every 6 hours. If there's a newer TimeLog.apk it shows **May update!**: tap **Update**, then **Install**. The first time, Android asks to allow installs from Time Log. Your login and logs stay. Android never lets an app from outside the Play Store install itself silently, so those two taps are the minimum. Changes to the web app need no update at all, since the app loads the live site.
+**Updates:** every time you open the app it checks GitHub Releases, and if there's a newer TimeLog.apk it asks, with what's new: tap **Update**, then **Install**. The first time, Android asks to allow installs from Time Log. **Mamaya** closes it until you open the app again. **Check for updates** in Settings asks right away. (Before v0.5.2 it looked at most every 6 hours.)
 
 You can also download the newer APK yourself and install it over the old one. Either way, every build has to be signed with the same debug key (built on the same Mac), or Android refuses the update.
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.narzalcaide.timelog.BuildConfig
 
 /** Short lists. The page says which rows there are; what the app doesn't draw itself opens on the page. */
 @Composable
@@ -40,7 +41,10 @@ internal fun SettingsScreen(u: Shell, m: SettingsModel, list: LazyListState) {
                 }
             }
         }
-        m.groups.forEach { g -> part("group-${g.title}") {
+        val update = page.checkUpdate?.let { SetRow("update", "Check for updates", BuildConfig.VERSION_NAME, false) }
+        m.groups.forEach { group -> part("group-${group.title}") {
+            // The app's own version, at the end of the group with the language in it.
+            val g = if (update != null && group.rows.any { it.id == "lang" }) group.copy(rows = group.rows + update) else group
             Column {
                 T(g.title, 13f, 600, c.soft, Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 7.dp).semantics { heading() })
                 Card(pad = 0.dp) {
@@ -53,6 +57,7 @@ internal fun SettingsScreen(u: Shell, m: SettingsModel, list: LazyListState) {
                                     "sched" -> page.open(Sheet.Scheds)
                                     "looks" -> page.open(Sheet.Looks)
                                     "lang" -> page.open(Sheet.Lang)
+                                    "update" -> page.checkUpdate?.invoke()
                                     else -> page.openOwn(r.id)
                                 }
                             }.fillMaxWidth().heightIn(min = 52.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {

@@ -20,8 +20,8 @@ android {
         applicationId = "com.narzalcaide.timelog"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.5.1"
+        versionCode = 10
+        versionName = "0.5.2"
     }
 
     signingConfigs {
@@ -62,11 +62,13 @@ android {
             buildConfigField("String", "SITE", "\"http://localhost:8321\"")
             buildConfigField("String", "PAGE", "\"/fake.html\"")
             buildConfigField("String", "TAPS", "\"http://localhost:8321\"")
+            buildConfigField("String", "RELEASES", "\"http://localhost:8322\"")
         }
         release {
             buildConfigField("String", "SITE", "\"https://time.narzangelo.com\"")
             buildConfigField("String", "PAGE", "\"/\"")
             buildConfigField("String", "TAPS", "\"https://watch.narzangelo.com\"")
+            buildConfigField("String", "RELEASES", "\"https://github.com/naarrzz/time-log-android\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

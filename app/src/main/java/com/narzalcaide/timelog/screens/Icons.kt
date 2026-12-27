@@ -61,13 +61,14 @@ internal enum class Ic(vararg val inks: Ink) {
     Restore(Ink("M3.5 12a8.5 8.5 0 1 0 2.7-6.2M3.5 4v4.5H8M12 7.5V12l3 2", 1.8f)),
     Lock(Ink("M6.5 11h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7.5a4 4 0 0 1 8 0V11", 1.8f)),
     Person(Ink("M16 7.5a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM4.5 20.5v-1a4.5 4.5 0 0 1 4.5-4.5h6a4.5 4.5 0 0 1 4.5 4.5v1", 1.8f)),
+    Update(Ink("M12 3.5v11M7.5 10.2l4.5 4.5 4.5-4.5M4 15.5v2.8a2.2 2.2 0 0 0 2.2 2.2h11.6a2.2 2.2 0 0 0 2.2-2.2v-2.8", 1.8f)),
     Dots(Ink("M5 12h.01M12 12h.01M19 12h.01", 2.4f));
 
     companion object {
         val tabs = mapOf("now" to Now, "gaps" to Gaps, "week" to Week, "settings" to Settings)
         fun setting(id: String) = when (id) {
             "goals" -> Goals; "sched", "schedule", "schedules" -> Sched; "share", "sharing" -> Share; "looks", "theme" -> Looks; "lang", "language" -> Lang; "shortcuts" -> Shortcuts
-            "watch" -> Watch; "backup" -> Backup; "restore" -> Restore; "privacy" -> Lock; "signout", "login" -> Person; else -> Dots
+            "watch" -> Watch; "backup" -> Backup; "restore" -> Restore; "privacy" -> Lock; "signout", "login" -> Person; "update" -> Update; else -> Dots
         }
     }
 }

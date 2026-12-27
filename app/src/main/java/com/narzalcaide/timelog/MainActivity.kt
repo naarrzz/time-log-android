@@ -12,6 +12,7 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
@@ -60,7 +61,12 @@ class MainActivity : ComponentActivity() {
     private var toSave: String? = null
     /** The look picked in Settings. Null: it follows the phone. */
     private var pageColor: Int? = null
-    private var english = false
+    var english = false
+        private set
+    /** The page's background now. */
+    val pageNow get() = pageColor ?: getColor(R.color.page)
+    /** When the app last left the front. */
+    private var leftAt = 0L
     private var healTried = false
     private val queued = mutableListOf<String>()
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -110,6 +116,8 @@ class MainActivity : ComponentActivity() {
         native = NativeScreens(this, root as FrameLayout, web) { question, en -> sure(question, en) }
         native.onCover = { look.over = native.over; look.covered = native.covers }
         native.fastest()
+        if (Updater.AVAILABLE) native.updates { Updater.checkNow(this) }
+        if (savedInstanceState == null) Updater.opened()
         paint(getColor(R.color.page))
         // The page never hears of these from Android itself: newer WebViews tell it and older ones don't (PageLook does).
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
@@ -161,10 +169,16 @@ class MainActivity : ComponentActivity() {
         web.onResume()
         front = this
         catchUp()
+        // Back only puts the app behind the home screen, so coming back after a while is an open too.
+        if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > AWAY) Updater.opened()
         Updater.checkInBackground(this)
     }
 
+    /** Runs [then] once the logo has left and there's something behind a popup (Updater.kt). */
+    fun afterCover(then: () -> Unit) = cover.whenGone(then)
+
     override fun onPause() {
+        leftAt = SystemClock.elapsedRealtime()
         front = null
         pageHasTaps = false
         web.onPause()
@@ -379,6 +393,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         private val HOST = Uri.parse(BuildConfig.SITE).host
         private const val START_URL = BuildConfig.SITE + BuildConfig.PAGE
+        private const val AWAY = 30 * 60 * 1000L
         private val COLOR = Regex("#[0-9a-fA-F]{6}")
         private const val SAVE = "fetch('%s').then(r => r.text()).then(t => TimeLogAndroid.postMessage(JSON.stringify({ saveFile: t })))"
 
