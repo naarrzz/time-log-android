@@ -91,6 +91,8 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     var toTop by mutableIntStateOf(0); private set
 
     val en get() = app?.en == true
+    /** Looks for a newer app. Null: the store does that. */
+    var checkUpdate: (() -> Unit)? = null
     val words get() = now?.t ?: Words(en = en)
     val ready get() = api >= NEEDS && !broken && app != null && now != null
     /** These screens may cover the page. */

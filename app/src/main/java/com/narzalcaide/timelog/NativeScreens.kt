@@ -84,6 +84,9 @@ internal class NativeScreens(private val on: ComponentActivity, root: FrameLayou
     }
     private var last: WindowInsetsCompat? = null
 
+    /** Settings gets a Check for updates row that does this. */
+    fun updates(check: () -> Unit) { page.checkUpdate = check }
+
     fun started() = page.started()
     fun check() = page.check()
 

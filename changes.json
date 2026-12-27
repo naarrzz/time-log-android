@@ -1,0 +1,17 @@
+[
+  {
+    "v": "0.5.2",
+    "en": ["The app tells you about a new version every time you open it.", "Settings has Check for updates."],
+    "fil": ["Tuwing bubuksan mo ang app, sasabihin nito kung may bagong version.", "May Check for updates na sa Settings."]
+  },
+  {
+    "v": "0.5.1",
+    "en": ["Swipe left or right in Stats for the next or past week.", "Sharing, Watch and Reset open right over Settings."],
+    "fil": ["Swipe left o right sa Stats para sa next o past week.", "Bumubukas na ang Sharing, Watch at Reset sa ibabaw mismo ng Settings."]
+  },
+  {
+    "v": "0.5.0",
+    "en": ["Ngayon, Gaps, Stats and Settings open and move like a native app."],
+    "fil": ["Native na ang Ngayon, Gaps, Stats at Settings, kaya mas mabilis."]
+  }
+]

@@ -48,8 +48,12 @@ internal class Cover(private val view: View, private val connectivity: Connectiv
         if (failed || view.visibility != View.VISIBLE) return
         main.removeCallbacks(late)
         view.isClickable = false   // touches go to the page already
-        view.animate().alpha(0f).setDuration(160).withEndAction { view.visibility = View.GONE }
+        view.animate().alpha(0f).setDuration(160).withEndAction { view.visibility = View.GONE; gone?.let { gone = null; it() } }
     }
+
+    private var gone: (() -> Unit)? = null
+    /** Runs [then] when the logo has left, or now if it has. */
+    fun whenGone(then: () -> Unit) { if (view.visibility == View.GONE) then() else gone = then }
 
     /** The page's file is in but it hasn't said anything: don't stand in its way forever. */
     fun leaveSoon() { main.postDelayed(late, 4_000) }
@@ -86,6 +90,7 @@ internal class Cover(private val view: View, private val connectivity: Connectiv
     }
 
     fun end() {
+        gone = null
         main.removeCallbacksAndMessages(null)
         connectivity.unregisterNetworkCallback(network)
     }
