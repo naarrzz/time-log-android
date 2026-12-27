@@ -59,6 +59,8 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     var broken by mutableStateOf(false); private set
     /** What the page itself is showing ("login", "quiz", a sheet), or null when these screens may. */
     var own by mutableStateOf<String?>("opening"); private set
+    /** [own] is a sheet, and the page around it is see-through: it goes over these screens. */
+    var over by mutableStateOf(false); private set
     var app by mutableStateOf<AppModel?>(null); private set
     var now by mutableStateOf<NowModel?>(null); private set
     var gaps by mutableStateOf<GapsModel?>(null); private set
@@ -92,15 +94,15 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     val words get() = now?.t ?: Words(en = en)
     val ready get() = api >= NEEDS && !broken && app != null && now != null
     /** These screens may cover the page. */
-    val shows get() = ready && own == null
+    val shows get() = ready && (own == null || over)
     /** The page shows, and that's settled: something of its own is open, it has no screens for the app, or they can't be read. */
-    val pageOnly get() = broken || checked && api < NEEDS || own != null && own != "opening"
+    val pageOnly get() = broken || checked && api < NEEDS || own != null && own != "opening" && !over
     /** Nothing has been shown since the page loaded, so the first screen is just there instead of fading in. */
     var first = true
 
     // ---------- messages ----------
     fun started() {   // the page is loading (again)
-        api = 0; own = "opening"; broken = false; asked = false; checked = false; first = true; toast = null; tab = "now"; day = null; sent = null
+        api = 0; own = "opening"; over = false; laid = null; broken = false; asked = false; checked = false; first = true; toast = null; tab = "now"; day = null; sent = null
         sheets.clear()
         loaders.forEach { it.stop() }
     }
@@ -125,6 +127,7 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
         if (!o.has("web")) return check()
         val was = own
         own = if (o.isNull("web")) null else o.optString("web").ifEmpty { null }
+        over = own != null && o.optBoolean("over")
         badge = o.optInt("badge")
         val t = o.optString("tab")
         if (t in TABS && t != tab && t != sent) show(t)   // the page went there by itself
@@ -136,6 +139,15 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
         }
         check()
         if (api >= NEEDS && own == null && was != null) refresh()
+    }
+
+    private var laid: Boolean? = null
+
+    /** These screens came up, or went: the page's sheets go over them, or it shows as a whole. A page before 0.17.0 only does the last. */
+    fun lay(on: Boolean) {
+        if (laid == on || api < NEEDS) return
+        laid = on
+        scope.launch { if (!act("over", args("on" to on)).ok && laid == on) laid = null }
     }
 
     fun changed() { if (api >= NEEDS) refresh() }

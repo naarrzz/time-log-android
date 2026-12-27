@@ -174,10 +174,20 @@ private suspend fun AwaitPointerEventScope.awaitTap(): Boolean {
  */
 @Composable
 internal fun Flip(key: Any?, way: Int, back: Boolean, on: Boolean, modifier: Modifier = Modifier, go: (Int) -> Unit, content: @Composable () -> Unit) {
-    val scope = rememberCoroutineScope()
-    val buzz = rememberBuzz()
-    val x = remember { Animatable(0f) }; val shown = remember { Animatable(1f) }
-    val can by rememberUpdatedState(back to on); val move by rememberUpdatedState(go)
+    val flip = rememberFlip(key, way)
+    Box(modifier.flips(flip, back, on, go)) { Box(Modifier.fillMaxWidth().flipped(flip)) { content() } }
+}
+
+/** Where a [Flip] is, for a screen that takes the swipe anywhere ([flips]) and moves only some of its parts ([flipped]). */
+@Stable
+internal class FlipState { val x = Animatable(0f); val shown = Animatable(1f) }
+
+internal fun Modifier.flipped(f: FlipState) = graphicsLayer { translationX = f.x.value * density; alpha = f.shown.value }
+
+@Composable
+internal fun rememberFlip(key: Any?, way: Int): FlipState {
+    val f = remember { FlipState() }
+    val x = f.x; val shown = f.shown
     val was = remember { arrayOf(key) }
     LaunchedEffect(key) {
         if (was[0] == key) return@LaunchedEffect
@@ -187,7 +197,16 @@ internal fun Flip(key: Any?, way: Int, back: Boolean, on: Boolean, modifier: Mod
         launch { shown.animateTo(1f, Motion.fade()) }
         x.animateTo(0f, Motion.move(.2f))
     }
-    Box(modifier.pointerInput(Unit) {
+    return f
+}
+
+@Composable
+internal fun Modifier.flips(f: FlipState, back: Boolean, on: Boolean, go: (Int) -> Unit): Modifier {
+    val scope = rememberCoroutineScope()
+    val buzz = rememberBuzz()
+    val x = f.x
+    val can by rememberUpdatedState(back to on); val move by rememberUpdatedState(go)
+    return pointerInput(Unit) {
         val tracker = VelocityTracker()
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
@@ -210,5 +229,5 @@ internal fun Flip(key: Any?, way: Int, back: Boolean, on: Boolean, modifier: Mod
             if (done && open() && (past || abs(v) > 700.dp.toPx() && (v > 0) == (dx > 0))) move(if (dx > 0) -1 else 1)
             scope.launch { x.animateTo(0f, Motion.drop(.2f)) }
         }
-    }) { Box(Modifier.fillMaxWidth().graphicsLayer { translationX = x.value * density; alpha = shown.value }) { content() } }
+    }
 }

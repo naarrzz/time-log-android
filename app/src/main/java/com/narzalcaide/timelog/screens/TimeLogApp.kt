@@ -80,10 +80,10 @@ import kotlin.math.abs
 
 /**
  * The app's screens, over the page. [cover]: 1 while they hide it fully, 0 while the page shows (login, setup, its own sheets,
- * or a page without screens for the app).
+ * or a page without screens for the app). [over]: one of the page's sheets lies over them.
  */
 @Composable
-internal fun TimeLogApp(page: Page, cover: (Float) -> Unit) {
+internal fun TimeLogApp(page: Page, cover: (Float) -> Unit, over: (Boolean) -> Unit) {
     val conf = LocalConfiguration.current
     // Held sideways, a tablet gets the page's two columns, as before.
     val wide = conf.orientation == Configuration.ORIENTATION_LANDSCAPE && conf.screenWidthDp >= 740
@@ -92,6 +92,7 @@ internal fun TimeLogApp(page: Page, cover: (Float) -> Unit) {
     LaunchedEffect(page.pageOnly) { if (page.pageOnly) cover(0f) }
     LaunchedEffect(on) { if (!on) cover(0f) }
     LaunchedEffect(on, seen.value == 1f) { if (on && seen.value == 1f) { page.first = false; withFrameNanos { }; cover(1f) } }
+    LaunchedEffect(on && page.over) { over(on && page.over) }
     val u = remember(page) { Shell(page, MenuHost(), PickHost()) }
     LaunchedEffect(on) {
         if (!on) { u.menu.close(); u.picks.close(); return@LaunchedEffect }
@@ -120,7 +121,7 @@ private fun Screens(u: Shell) {
     LaunchedEffect(page.toTop) { if (page.toTop != u.toTop) { u.toTop = page.toTop; lists[page.tab]?.animateScrollToItem(0) } }
     LaunchedEffect(page.opened) { if (page.opened != u.opened) { u.opened = page.opened; lists[page.tab]?.scrollToItem(0) } }   // a tab opens at its top, like the page's
     glass.moves = { lists[page.tab]?.let { it.firstVisibleItemIndex; it.firstVisibleItemScrollOffset }; page.now; page.gaps; page.week; page.settings }
-    BackHandler(page.tab != "now") { page.pick("now") }
+    BackHandler(page.tab != "now" && page.own == null) { page.pick("now") }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(c.bg).closes(u.row)) {
         val low = bars.calculateBottomPadding()
@@ -151,13 +152,13 @@ private fun Screens(u: Shell) {
 
 /** A screen: a list that scrolls under the clock and the tab bar. */
 @Composable
-internal fun Screen(list: LazyListState, content: LazyListScope.() -> Unit) {
+internal fun Screen(list: LazyListState, modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
     val e = LocalEdges.current
-    LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(e.side, e.top + 14.dp, e.side, e.end + 6.dp), content = content)
+    LazyColumn(modifier.fillMaxSize(), list, PaddingValues(e.side, e.top + 14.dp, e.side, e.end + 6.dp), content = content)
 }
 
 /** One part of a screen, [top] under the one before it (the page's gaps: 14 under the name, 18 between cards). */
-internal fun LazyListScope.part(key: String, top: Dp = 18.dp, content: @Composable () -> Unit) = item(key, key.substringBefore('-')) { Box(Modifier.padding(top = top)) { content() } }
+internal fun LazyListScope.part(key: String, top: Dp = 18.dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) = item(key, key.substringBefore('-')) { Box(Modifier.padding(top = top).then(modifier)) { content() } }
 
 // MARK: a short message
 
@@ -165,7 +166,7 @@ internal fun LazyListScope.part(key: String, top: Dp = 18.dp, content: @Composab
 @Composable
 private fun ToastBar(u: Shell, modifier: Modifier) {
     val c = LocalLook.current; val e = LocalEdges.current; val page = u.page
-    val t = page.toast
+    val t = page.toast.takeIf { page.own == null }   // over a sheet of the page's, the page shows its own
     var last by remember { mutableStateOf(t) }
     if (t != null) last = t
     val sheet = page.sheets.any { !it.closing }
