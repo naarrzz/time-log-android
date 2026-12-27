@@ -109,7 +109,7 @@ No computer, cable, USB debugging or Developer options needed. Everything happen
 <img src="docs/sideload/8-notifications.png" width="180" alt="Allow Time Log to send notifications">
 </p>
 
-**Updates:** every time you open the app it checks GitHub Releases, and if there's a newer TimeLog.apk it asks, with what's new: tap **Update**, then **Install**. The first time, Android asks to allow installs from Time Log. **Mamaya** closes it until you open the app again. **Check for updates** in Settings asks right away. (Before v0.5.2 it looked at most every 6 hours.)
+**Updates:** every time you open the app it checks GitHub Releases, and if there's a newer TimeLog.apk it asks, with what's new: tap **Update**, then **Install**. The first time, Android asks to allow installs from Time Log. **Mamaya** closes it until you open the app again. **Check for updates** in Settings asks right away. (Before v0.5.2 it looked at most every 6 hours.) Your login and logs stay. Android never lets an app from outside the Play Store install itself silently, so those two taps are the minimum. Changes to the web app need no update at all, since the app loads the live site.
 
 You can also download the newer APK yourself and install it over the old one. Either way, every build has to be signed with the same debug key (built on the same Mac), or Android refuses the update.
 
