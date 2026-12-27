@@ -5,6 +5,7 @@ import android.content.res.Resources
 import android.util.Base64
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.TextView
 import androidx.core.graphics.Insets
@@ -27,6 +28,9 @@ internal class PageLook(private val root: View, private val web: WebView) {
     private var keyboard = 0
     /** The app's own screens cover the page and make room for the keyboard by themselves. */
     var covered = false
+        set(value) { if (field != value) { field = value; lay() } }
+    /** One of the page's sheets lies over them: the page alone makes room for the keyboard, and what's behind it stays put. */
+    var over = false
         set(value) { if (field != value) { field = value; lay() } }
 
     /** Before the page loads. */
@@ -54,7 +58,10 @@ internal class PageLook(private val root: View, private val web: WebView) {
 
     private fun lay() {
         if (!on) return root.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard))
-        root.setPadding(bars.left, 0, bars.right, if (covered) 0 else keyboard)   // the page is as tall as what the keyboard leaves
+        val room = if (covered) 0 else keyboard   // the page is as tall as what the keyboard leaves
+        root.setPadding(bars.left, 0, bars.right, if (over) 0 else room)
+        val low = if (over) room else 0
+        (web.layoutParams as? ViewGroup.MarginLayoutParams)?.let { if (it.bottomMargin != low) { it.bottomMargin = low; web.layoutParams = it } }
         tell()
     }
 

@@ -54,7 +54,7 @@ The site has two addresses, and on some networks one of them never answers. `Ope
 
 - `window.timeLogModel(view, args)` gives what's on a screen as JSON. All of it is read in `Models.kt`, leniently: a field that's missing or odd never breaks a screen.
 - `window.timeLogDo(op, args)` does what a tap there does, and says what went wrong or what to ask first.
-- The page says `{changed}` when something did, `{toast}` for its short messages, and `{ui: {web}}` when it has something of its own open: login, setup, sharing, restore, reset, delete account, watch pairing. The screens step aside for those.
+- The page says `{changed}` when something did, `{toast}` for its short messages, and `{ui: {web}}` when it has something of its own open. The screens step aside for login and setup. A sheet (sharing, restore, reset, delete account, watch pairing) lies over them instead: the app sends `over`, the page around the sheet turns see-through and `ui.over` is true. A page before 0.17.0 doesn't, and shows as a whole.
 
 `Page.kt` holds what the page said last. A tap on a tile shows at once, before the page has answered.
 

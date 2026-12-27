@@ -1,5 +1,6 @@
 package com.narzalcaide.timelog
 
+import android.graphics.Color
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
@@ -7,6 +8,7 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -16,7 +18,8 @@ import org.json.JSONObject
 
 /**
  * The app's own screens (screens/), over the page and under the cover. The page is hidden but keeps running: it's the engine,
- * and it shows again for what only it draws. A page without timeLogNativeApi, or one these screens can't read, just shows.
+ * and it shows again for what only it draws. Its sheets (sharing, restore, ...) lie over these screens; for login, setup and
+ * privacy it shows as a whole. So does a page without timeLogNativeApi, or one these screens can't read.
  */
 internal class NativeScreens(private val on: ComponentActivity, root: FrameLayout, private val web: WebView, ask: suspend (String, Boolean) -> Boolean) {
     private val page = Page(web, on.lifecycleScope, ask)
@@ -30,17 +33,42 @@ internal class NativeScreens(private val on: ComponentActivity, root: FrameLayou
 
     init {
         root.addView(box, root.indexOfChild(web) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        compose.setContent { TimeLogApp(page, ::cover) }
+        compose.setContent { TimeLogApp(page, ::cover, ::over) }
     }
 
+    /** One of the page's sheets is over these screens. The page takes the touches and makes room for the keyboard. */
+    var over = false
+        private set
+    private fun over(on: Boolean) {
+        if (on == over) return
+        over = on
+        web.setBackgroundColor(if (on) Color.TRANSPARENT else color)
+        web.translationZ = if (on) 1f else 0f   // drawn and touched before the screens, which stay where they are
+        box.importantForAccessibility = if (on) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        lay()
+        onCover()
+        last?.let(::insets)
+    }
+
+    /** The page's own background, behind it while it shows as a whole. */
+    var color = Color.TRANSPARENT
+        set(value) { field = value; if (!over) web.setBackgroundColor(value) }
+
+    private var full = false
     private fun cover(part: Float) {
-        val full = part == 1f
+        full = part == 1f
         box.isClickable = full
-        // Not drawn at all while it's covered. Not View.INVISIBLE either: its timers would slow down.
-        web.alpha = if (full) 0f else 1f
-        web.importantForAccessibility = if (full) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        if (full != covers) { covers = full; if (full) web.clearFocus(); onCover() }
+        page.lay(full)
+        lay()
         if (full || page.pageOnly) up()
+    }
+
+    private fun lay() {
+        val hides = full && !over
+        // Not drawn at all while it's covered. Not View.INVISIBLE either: its timers would slow down.
+        web.alpha = if (hides) 0f else 1f
+        web.importantForAccessibility = if (hides) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        if (hides != covers) { covers = hides; if (hides) web.clearFocus(); onCover() }
     }
 
     private var waiting: (() -> Unit)? = null
@@ -48,7 +76,13 @@ internal class NativeScreens(private val on: ComponentActivity, root: FrameLayou
     private fun up() { box.removeCallbacks(late); waiting?.let { waiting = null; it() } }
 
     /** Android's bars and keyboard, which MainActivity keeps from the page. */
-    fun insets(all: WindowInsetsCompat) { ViewCompat.dispatchApplyWindowInsets(box, all) }
+    fun insets(all: WindowInsetsCompat) {
+        last = all
+        // The keyboard of a sheet over these screens isn't theirs.
+        val mine = if (over) WindowInsetsCompat.Builder(all).setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE).build() else all
+        ViewCompat.dispatchApplyWindowInsets(box, mine)
+    }
+    private var last: WindowInsetsCompat? = null
 
     fun started() = page.started()
     fun check() = page.check()

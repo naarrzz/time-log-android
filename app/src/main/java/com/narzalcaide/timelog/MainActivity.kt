@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         opening = Opening(web, cover, known = Store.load(this) != null)
         look = PageLook(root, web)
         native = NativeScreens(this, root as FrameLayout, web) { question, en -> sure(question, en) }
-        native.onCover = { look.covered = native.covers }
+        native.onCover = { look.over = native.over; look.covered = native.covers }
         native.fastest()
         paint(getColor(R.color.page))
         // The page never hears of these from Android itself: newer WebViews tell it and older ones don't (PageLook does).
@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
     /** The page's own background goes behind the status and navigation bars too, with icons that show on it. */
     private fun paint(color: Int) {
         root.setBackgroundColor(color)
-        web.setBackgroundColor(color)
+        native.color = color
         cover.color(color)
         val light = ColorUtils.calculateLuminance(color) > .5
         WindowCompat.getInsetsController(window, root).run { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light }

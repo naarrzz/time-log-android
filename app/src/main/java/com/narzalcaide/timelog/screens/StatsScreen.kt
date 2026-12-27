@@ -51,7 +51,9 @@ internal fun StatsScreen(u: Shell, m: WeekModel, list: LazyListState) {
     val sweep = remember { Animatable(0f) }
     LaunchedEffect(page.opened, m.mode) { sweep.snapTo(0f); sweep.animateTo(1f, tween(450, easing = LinearOutSlowInEasing)) }
     val part = { sweep.value }
-    Screen(list) {
+    // A swipe anywhere on the screen is another week or month. What changes with it moves along.
+    val flip = rememberFlip(m.title + m.mode, page.way); val moves = Modifier.flipped(flip)
+    Screen(list, Modifier.flips(flip, m.canPrev, m.canNext) { page.goWeek(it) }) {
         part("top", 0.dp) {
             ScreenTitle(t["title", "Stats"], "") {
                 if (mine) Seg(remember(t) { listOf(Choice("week", t["week", "Week"]), Choice("month", t["month", "Month"])) }, page.mode) { page.goMode(it) }
@@ -61,15 +63,15 @@ internal fun StatsScreen(u: Shell, m: WeekModel, list: LazyListState) {
             Box(Modifier.fillMaxWidth(), Alignment.Center) { Seg(remember(m.who) { m.who.map { it.first } }, page.who.orEmpty()) { page.goWho(it) } }
         }
         if (m.insight.isNotEmpty()) part("insight", 14.dp) { Insight(m, part) }
-        part("time", if (m.insight.isEmpty()) 14.dp else 18.dp) { TimeCard(u, m, part) }
-        part("shares") {
+        part("time", if (m.insight.isEmpty()) 14.dp else 18.dp, moves) { TimeCard(u, m, part) }
+        part("shares", modifier = moves) {
             Section(t["shares", "Saan napunta oras mo?", "Where'd your time go?"]) {
                 if (m.shares.isEmpty()) Quiet(t["empty", "Wala pa. Chill ka pa siguro.", "Nothing yet."])
                 m.shares.forEachIndexed { i, x -> if (i > 0) Rule(); ShareLine(x, part) }
                 m.subs.forEach { Rows(it, m.shares.isNotEmpty()) }
             }
         }
-        if (m.kasabay.isNotEmpty()) part("kasabay") { Section(t["kasabay", "Kasabay", "Multitasking"]) { m.kasabay.forEachIndexed { i, b -> Rows(b, i > 0) } } }
+        if (m.kasabay.isNotEmpty()) part("kasabay", modifier = moves) { Section(t["kasabay", "Kasabay", "Multitasking"]) { m.kasabay.forEachIndexed { i, b -> Rows(b, i > 0) } } }
     }
 }
 
@@ -106,26 +108,24 @@ private fun TimeCard(u: Shell, m: WeekModel, sweep: () -> Float) {
     val page = u.page; val t = m.t
     var hit by remember(m.title, m.whoOn) { mutableStateOf<Pair<String, Seg>?>(null) }
     var day by remember(m.title, m.whoOn) { mutableStateOf<String?>(null) }
-    Flip(m.title + m.mode, page.way, m.canPrev, m.canNext, go = { page.goWeek(it) }) {
-        Card {
-            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                T(m.title, 16f, 700, modifier = Modifier.weight(1f), big = true, spacing = .004f, lines = 1)
-                RoundBtn(Ic.Back, t["prev", "Nakaraang linggo", "Previous week"], icon = 17f, enabled = m.canPrev) { page.goWeek(-1) }
-                RoundBtn(Ic.Next, t["next", "Susunod na linggo", "Next week"], icon = 17f, enabled = m.canNext) { page.goWeek(1) }
-            }
-            if (m.month != null) Month(m, m.month, sweep) { page.openDay(it) }
-            else if (m.days.isNotEmpty()) {
-                WeekBars(m, hit, sweep, { if (m.whoOn == null) page.openDay(it) else day = if (day == it) null else it }) { hit = it; if (m.whoOn != null) day = it.first }
-                Row(Modifier.padding(horizontal = margin() + 10.dp)) { Axis(Modifier.padding(top = 2.dp)) }
-                if (m.whoOn == null || hit != null) Picked(m, hit) { if (m.whoOn == null) page.openDay(it) else day = it }
-            }
-            if (m.note.isNotEmpty()) Quiet(m.note, Modifier.padding(top = 10.dp))
-            val open = m.days.firstOrNull { it.key == day }
-            if (m.whoOn != null && open != null) {
-                Heading(open.label, Modifier.padding(top = 18.dp, bottom = 4.dp))
-                if (open.logs.isEmpty()) Quiet(open.empty)
-                open.logs.forEachIndexed { i, x -> if (i > 0) Rule(); LogFace(x, t) }
-            }
+    Card {
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            T(m.title, 16f, 700, modifier = Modifier.weight(1f), big = true, spacing = .004f, lines = 1)
+            RoundBtn(Ic.Back, t["prev", "Nakaraang linggo", "Previous week"], icon = 17f, enabled = m.canPrev) { page.goWeek(-1) }
+            RoundBtn(Ic.Next, t["next", "Susunod na linggo", "Next week"], icon = 17f, enabled = m.canNext) { page.goWeek(1) }
+        }
+        if (m.month != null) Month(m, m.month, sweep) { page.openDay(it) }
+        else if (m.days.isNotEmpty()) {
+            WeekBars(m, hit, sweep, { if (m.whoOn == null) page.openDay(it) else day = if (day == it) null else it }) { hit = it; if (m.whoOn != null) day = it.first }
+            Row(Modifier.padding(horizontal = margin() + 10.dp)) { Axis(Modifier.padding(top = 2.dp)) }
+            if (m.whoOn == null || hit != null) Picked(m, hit) { if (m.whoOn == null) page.openDay(it) else day = it }
+        }
+        if (m.note.isNotEmpty()) Quiet(m.note, Modifier.padding(top = 10.dp))
+        val open = m.days.firstOrNull { it.key == day }
+        if (m.whoOn != null && open != null) {
+            Heading(open.label, Modifier.padding(top = 18.dp, bottom = 4.dp))
+            if (open.logs.isEmpty()) Quiet(open.empty)
+            open.logs.forEachIndexed { i, x -> if (i > 0) Rule(); LogFace(x, t) }
         }
     }
 }
