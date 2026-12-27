@@ -84,6 +84,14 @@ internal class Cover(private val view: View, private val connectivity: Connectiv
         words.visibility = View.VISIBLE
     }
 
+    /** Back over the page, while a newer one opens. */
+    fun back() {
+        main.removeCallbacks(late)
+        view.animate().cancel()
+        view.alpha = 1f; view.isClickable = true; view.visibility = View.VISIBLE
+        opened()
+    }
+
     private fun again() {
         opened()
         retry()

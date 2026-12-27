@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
     }
     private lateinit var cover: Cover
     private lateinit var opening: Opening
+    private lateinit var fresh: Fresh
     private lateinit var root: View
     private lateinit var look: PageLook
     private lateinit var native: NativeScreens
@@ -112,6 +114,7 @@ class MainActivity : ComponentActivity() {
         web = findViewById(R.id.web)
         cover = Cover(findViewById(R.id.cover), getSystemService(ConnectivityManager::class.java)) { load() }
         opening = Opening(web, cover, known = Store.load(this) != null)
+        fresh = Fresh(web, START_URL, idle = { fileCallback == null && toSave == null && native.idle }, old = { native.old }) { cover.back(); load() }
         look = PageLook(root, web)
         native = NativeScreens(this, root as FrameLayout, web) { question, en -> sure(question, en) }
         native.onCover = { look.over = native.over; look.covered = native.covers }
@@ -133,6 +136,7 @@ class MainActivity : ComponentActivity() {
         // The Backup button makes its file inside the page (a blob: address), so the page is asked for the text.
         web.setDownloadListener { url, _, _, _, _ -> if (url.startsWith("blob:${BuildConfig.SITE}/")) web.evaluateJavascript(SAVE.format(url), null) }
         bridge()
+        Relay.saves()
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
         onBackPressedDispatcher.addCallback(this, back)
@@ -168,9 +172,11 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         web.onResume()
         front = this
-        catchUp()
         // Back only puts the app behind the home screen, so coming back after a while is an open too.
-        if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > AWAY) Updater.opened()
+        val away = if (leftAt > 0) SystemClock.elapsedRealtime() - leftAt else 0
+        fresh.front(away)   // before the page gets any taps, for when it opens anew
+        catchUp()
+        if (away > AWAY) Updater.opened()
         Updater.checkInBackground(this)
     }
 
@@ -185,8 +191,14 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        fresh.touch()
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun onDestroy() {
         opening.stop()
+        fresh.stop()
         cover.end()
         web.destroy()
         super.onDestroy()
@@ -243,6 +255,7 @@ class MainActivity : ComponentActivity() {
                 if (!AddressMove.isEmptyPage(web.url)) opening.here()
             }
             msg.has("googleSignIn") -> if (BuildConfig.GOOGLE) GoogleSignIn.start(this) { if (!isDestroyed) web.evaluateJavascript(it, null) }
+            msg.has("newPage") -> fresh.saved(msg.optBoolean("typing"))
             msg.has("look") -> look.page(msg.optBoolean("look"))
             msg.has("lang") -> english = msg.optString("lang") == "en"
             msg.has("haptic") -> look.haptic(msg.optString("haptic"))
@@ -318,6 +331,7 @@ class MainActivity : ComponentActivity() {
 
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
             pageReady = false
+            fresh.loading()
             native.started()
         }
 
@@ -336,6 +350,7 @@ class MainActivity : ComponentActivity() {
             queued.clear()
             if (front == this@MainActivity) catchUp()
             healIfSyncMissing(view)
+            fresh.loaded(url)
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

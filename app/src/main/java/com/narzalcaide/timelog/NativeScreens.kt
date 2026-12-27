@@ -87,6 +87,11 @@ internal class NativeScreens(private val on: ComponentActivity, root: FrameLayou
     /** Settings gets a Check for updates row that does this. */
     fun updates(check: () -> Unit) { page.checkUpdate = check }
 
+    /** Nothing is open over the screens, theirs or the page's. */
+    val idle get() = page.sheets.isEmpty() && (page.own == null || page.own == "opening")
+    /** The page is from before these screens, or they can't read it. */
+    val old get() = page.old
+
     fun started() = page.started()
     fun check() = page.check()
 

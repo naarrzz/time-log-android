@@ -10,9 +10,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Time Log's own page, fetched by the app instead of the WebView. Off, unless Opening.kt found the WebView stuck on an
- * address that doesn't answer; then on until the app's process ends. (The site has two addresses, and on some networks one
- * of them never answers: a new install waited over two minutes on a blank screen.) Same as Punla's.
+ * Time Log's own page, fetched by the app instead of the WebView. (The site has two addresses, and on some networks one of
+ * them never answers: a new install waited over two minutes on a blank screen, and a phone with a saved page stayed on that
+ * one.) What sw.js saves always comes this way. The rest only once Opening.kt found the WebView stuck on an address that
+ * doesn't answer, until the app's process ends.
  *
  * Nothing about security changes: it's Android's own HTTPS with its normal certificate and name checks, only for GETs to
  * Time Log's own site, without cookies. Android tries the site's next address after [CONNECT]. Anything it can't fetch
@@ -24,20 +25,19 @@ internal object Relay {
 
     @Volatile private var on = false
 
-    /** Main thread. */
-    fun start() {
-        if (on) return
-        on = true
-        // sw.js saves the page for opening offline; its requests don't pass through the WebViewClient.
-        ServiceWorkerController.getInstance().setServiceWorkerClient(object : ServiceWorkerClient() {
-            override fun shouldInterceptRequest(request: WebResourceRequest) = answer(request)
-        })
-    }
+    fun start() { on = true }
+
+    /** sw.js saves the page for the next open; its requests don't pass through the WebViewClient. Main thread, before the first load. */
+    fun saves() = ServiceWorkerController.getInstance().setServiceWorkerClient(object : ServiceWorkerClient() {
+        override fun shouldInterceptRequest(request: WebResourceRequest) = fetch(request)
+    })
 
     /** What to give the WebView for [r], or null to let it ask by itself. Not on the main thread. */
-    fun answer(r: WebResourceRequest): WebResourceResponse? {
+    fun answer(r: WebResourceRequest): WebResourceResponse? = if (on) fetch(r) else null
+
+    private fun fetch(r: WebResourceRequest): WebResourceResponse? {
         val url = r.url.toString()
-        if (!on || !takes(r.method, url)) return null
+        if (!takes(r.method, url)) return null
         return try {
             var c = open("GET", url, r.requestHeaders.orEmpty(), CONNECT)
             // The WebView takes no redirects from an app. For a file, go where the site points.
