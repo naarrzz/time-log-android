@@ -97,8 +97,9 @@ internal class Page(private val web: WebView, private val scope: CoroutineScope,
     val ready get() = api >= NEEDS && !broken && app != null && now != null
     /** These screens may cover the page. */
     val shows get() = ready && (own == null || over)
+    val old get() = broken || checked && api < NEEDS
     /** The page shows, and that's settled: something of its own is open, it has no screens for the app, or they can't be read. */
-    val pageOnly get() = broken || checked && api < NEEDS || own != null && own != "opening" && !over
+    val pageOnly get() = old || own != null && own != "opening" && !over
     /** Nothing has been shown since the page loaded, so the first screen is just there instead of fading in. */
     var first = true
 

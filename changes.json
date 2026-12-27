@@ -1,5 +1,10 @@
 [
   {
+    "v": "0.5.3",
+    "en": ["Fixed: on some Wi-Fi the app stayed on an old Time Log.", "A new version of Time Log now opens by itself."],
+    "fil": ["Naayos: sa ibang Wi-Fi, naiiwan ang app sa lumang Time Log.", "Kusa nang bumubukas ang bagong version ng Time Log."]
+  },
+  {
     "v": "0.5.2",
     "en": ["The app tells you about a new version every time you open it.", "Settings has Check for updates."],
     "fil": ["Tuwing bubuksan mo ang app, sasabihin nito kung may bagong version.", "May Check for updates na sa Settings."]

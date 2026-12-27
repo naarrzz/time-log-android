@@ -47,7 +47,7 @@ The page writes the logs, with one exception: a **tap** made without opening the
 
 Other messages: `{ui: {bg, scheme}}` colors the bars, `{haptic}` is a small vibration, `{saveFile}` is the backup file. The app calls `timeLogBack()` for the Back button.
 
-The site has two addresses, and on some networks one of them never answers. `Opening.kt` and `Relay.kt` get past that; `Cover.kt` shows the logo, or "Walang internet", meanwhile.
+The site has two addresses, and on some networks one of them never answers. `Opening.kt` and `Relay.kt` get past that; `Cover.kt` shows the logo, or "Walang internet", meanwhile. The page opens from its saved copy, so `Fresh.kt` checks on every open that it's the newest and opens the new one when it isn't.
 
 ## The app's own screens
 `NativeScreens.kt` puts them over the page, and `screens/` draws them. They never read or write logs themselves: the page is asked for everything, and its rules, saves and words are the only ones.
